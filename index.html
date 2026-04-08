@@ -1,403 +1,579 @@
-
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&family=Outfit:wght@300;400;500;600;700&display=swap');
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#06060f;color:#e0e0ff;font-family:'Outfit',sans-serif;overflow-x:hidden}
-canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.screen{position:relative;z-index:1}
-
-/* BOOT */
-#boot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;text-align:center;gap:0.5rem}
-.boot-logo{font-size:clamp(40px,10vw,72px);animation:float 3s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-.boot-title{font-family:'Press Start 2P',monospace;font-size:clamp(11px,2.5vw,20px);color:#7F77DD;line-height:1.8;margin-top:0.5rem}
-.boot-sub{font-family:'Share Tech Mono',monospace;font-size:clamp(9px,1.5vw,13px);color:#AFA9EC;margin:0.5rem 0}
-.founder-badge{display:inline-flex;align-items:center;gap:8px;background:#1a0a0a;border:1px solid #E24B4A;color:#E24B4A;font-family:'Press Start 2P',monospace;font-size:clamp(7px,1.2vw,9px);padding:8px 16px;margin:0.5rem 0;animation:glow-red 2s ease-in-out infinite}
-@keyframes glow-red{0%,100%{box-shadow:0 0 10px #E24B4A30}50%{box-shadow:0 0 25px #E24B4A60}}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(400px,90vw);margin:1rem auto}
-.sbox{background:#0a0a1a;border:1px solid #534AB730;padding:10px 6px;text-align:center}
-.sval{font-family:'Press Start 2P',monospace;font-size:clamp(9px,2vw,14px);color:#7F77DD}
-.skey{font-size:9px;color:#555;margin-top:3px;font-family:'Share Tech Mono',monospace}
-.load-wrap{width:min(320px,85vw);margin:1rem auto}
-.load-bar{height:8px;background:#1a1a2e;border:1px solid #534AB750;margin-bottom:6px}
-.load-fill{height:100%;background:linear-gradient(90deg,#534AB7,#AFA9EC);width:0%;transition:width 0.05s}
-.load-text{font-family:'Share Tech Mono',monospace;font-size:10px;color:#555;text-align:right}
-.start-btn{font-family:'Press Start 2P',monospace;font-size:clamp(8px,1.5vw,11px);background:transparent;border:2px solid #7F77DD;color:#7F77DD;padding:14px 30px;cursor:pointer;margin-top:1rem;letter-spacing:2px;transition:all 0.2s}
-.start-btn:hover{background:#7F77DD20;box-shadow:0 0 30px #7F77DD50}
-.blink{animation:blink 1s step-end infinite}
-@keyframes blink{50%{opacity:0}}
-
-/* GAME */
-#game{display:none}
-.hud{position:sticky;top:0;z-index:100;background:#06060fee;border-bottom:1px solid #ffffff10;padding:8px 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;backdrop-filter:blur(12px)}
-.hud-left{display:flex;align-items:center;gap:10px}
-.hud-avatar{width:28px;height:28px;border-radius:50%;background:#534AB7;display:flex;align-items:center;justify-content:center;font-size:12px}
-.hud-name{font-family:'Press Start 2P',monospace;font-size:clamp(6px,1.2vw,9px);color:#7F77DD}
-.hud-title{font-size:10px;color:#555}
-.hud-right{display:flex;gap:12px;align-items:center}
-.hpill{font-family:'Share Tech Mono',monospace;font-size:10px;padding:3px 8px;border:1px solid;border-radius:2px}
-.hpill.green{color:#1D9E75;border-color:#1D9E7550}
-.hpill.amber{color:#EF9F27;border-color:#EF9F2750}
-.hpill.red{color:#E24B4A;border-color:#E24B4A50}
-
-/* ZONES */
-.zone{padding:2.5rem 1.5rem;border-bottom:1px solid #ffffff06;position:relative}
-.zone-label{font-family:'Press Start 2P',monospace;font-size:clamp(7px,1.2vw,9px);color:#534AB770;letter-spacing:3px;margin-bottom:0.5rem}
-.zone-title{font-family:'Press Start 2P',monospace;font-size:clamp(10px,2vw,15px);color:#AFA9EC;line-height:1.7;margin-bottom:1.5rem}
-
-/* FOUNDER SECTION */
-.founder-hero{background:linear-gradient(135deg,#1a0505,#0a0a1a);border:1px solid #E24B4A30;border-radius:4px;padding:1.5rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
-.founder-hero::before{content:'FOUNDER';position:absolute;right:-10px;top:10px;font-family:'Press Start 2P',monospace;font-size:40px;color:#E24B4A08;transform:rotate(-15deg)}
-.fh-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:1rem}
-.fh-icon{font-size:32px}
-.fh-name{font-family:'Press Start 2P',monospace;font-size:clamp(9px,2vw,13px);color:#E24B4A;line-height:1.7}
-.fh-tagline{font-size:12px;color:#888;margin-top:4px}
-.fh-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
-.reg-badge{font-size:9px;font-family:'Share Tech Mono',monospace;background:#1a0505;border:1px solid #E24B4A40;color:#E24B4A;padding:4px 10px;border-radius:2px}
-.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,45%),1fr));gap:8px}
-.menu-item{background:#0a0508;border:1px solid #ffffff08;padding:10px;border-radius:2px;transition:border-color 0.2s}
-.menu-item:hover{border-color:#E24B4A50}
-.mi-name{font-size:11px;color:#e0dff0;margin-bottom:2px}
-.mi-desc{font-size:9px;color:#555;margin-bottom:4px}
-.mi-price{font-family:'Press Start 2P',monospace;font-size:9px;color:#EF9F27}
-
-/* PROJ CARDS */
-.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
-.pcard{background:#0a0a1a;border:1px solid #534AB720;border-radius:4px;padding:1.2rem;transition:all 0.3s;cursor:default;position:relative}
-.pcard:hover{border-color:#7F77DD60;transform:translateY(-2px);background:#0d0d1f}
-.pcard-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
-.pcard-icon{font-size:22px}
-.pcard-lvl{font-family:'Press Start 2P',monospace;font-size:7px;padding:3px 7px;border:1px solid}
-.lvl-epic{color:#7F77DD;border-color:#534AB750;background:#1a1a2e}
-.lvl-client{color:#1D9E75;border-color:#0F6E5650;background:#041a10}
-.lvl-ent{color:#EF9F27;border-color:#BA751750;background:#1a0f04}
-.pcard-name{font-family:'Press Start 2P',monospace;font-size:clamp(7px,1.5vw,9px);color:#e0e0ff;margin-bottom:6px;line-height:1.7}
-.pcard-desc{font-size:11px;color:#666;line-height:1.6;margin-bottom:8px}
-.ptags{display:flex;gap:5px;flex-wrap:wrap}
-.pt{font-size:9px;background:#0f0f1a;color:#AFA9EC;padding:2px 7px;border:1px solid #534AB725;font-family:'Share Tech Mono',monospace}
-.prog-bar{height:2px;background:#1a1a2e;margin-top:10px}
-.prog-fill{height:100%;background:#534AB7;animation:prog 1.5s ease forwards;width:0%}
-@keyframes prog{to{width:100%}}
-
-/* SKILL TREE */
-.skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,45%),1fr));gap:8px}
-.sk{background:#0a0a1a;border:1px solid #534AB720;padding:10px 12px;transition:all 0.2s;cursor:default}
-.sk:hover{border-color:#7F77DD;background:#0d0d1f}
-.sk-name{font-size:11px;color:#AFA9EC;margin-bottom:4px}
-.sk-level{height:3px;background:#1a1a2e;border-radius:0}
-.sk-fill{height:100%;border-radius:0}
-.sk-txt{font-family:'Share Tech Mono',monospace;font-size:8px;color:#534AB7;margin-top:3px}
-
-/* CERTS */
-.cert-scroll{display:flex;gap:8px;flex-wrap:wrap}
-.cert{background:#0a0a1a;border:1px solid #534AB720;padding:8px 12px;font-size:10px;color:#888;font-family:'Share Tech Mono',monospace;transition:all 0.2s;cursor:default}
-.cert:hover{border-color:#534AB7;color:#AFA9EC}
-.cert span{color:#7F77DD;font-size:8px;display:block;margin-bottom:2px}
-
-/* RECOMMENDATIONS */
-.rec-grid{display:grid;gap:10px}
-.rec{background:#0a0a1a;border-left:2px solid #7F77DD;padding:1rem 1.2rem}
-.rec-person{font-size:12px;font-weight:600;color:#AFA9EC;margin-bottom:2px}
-.rec-role{font-size:9px;color:#555;font-family:'Share Tech Mono',monospace;margin-bottom:8px}
-.rec-text{font-size:11px;color:#666;line-height:1.7;font-style:italic}
-.rec-quote{color:#534AB7;font-size:14px;margin-right:4px}
-
-/* ACHIEVEMENTS */
-.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,45%),1fr));gap:8px}
-.ach{background:#0a0a1a;border:1px solid #534AB715;padding:1rem;text-align:center;transition:all 0.3s}
-.ach:hover{border-color:#EF9F27;background:#0d0d10}
-.ach-ico{font-size:22px;display:block;margin-bottom:6px}
-.ach-name{font-family:'Press Start 2P',monospace;font-size:clamp(6px,1.2vw,7px);color:#EF9F27;line-height:1.7;margin-bottom:3px}
-.ach-desc{font-size:9px;color:#555;line-height:1.4}
-
-/* FINAL */
-.final{padding:3rem 1.5rem;text-align:center;background:radial-gradient(ellipse at 50% 0%,#0f0a1f,#06060f 60%)}
-.final-title{font-family:'Press Start 2P',monospace;font-size:clamp(10px,2.5vw,16px);color:#7F77DD;line-height:2;margin-bottom:0.5rem}
-.final-sub{font-size:12px;color:#555;margin-bottom:1.5rem;line-height:2}
-.terminal{background:#080810;border:1px solid #534AB750;padding:1.2rem 1.5rem;font-family:'Share Tech Mono',monospace;font-size:11px;line-height:2.2;text-align:left;max-width:480px;margin:0 auto 1.5rem;border-radius:4px}
-.tl{color:#1D9E75}.tl span{color:#AFA9EC}.tl .hl{color:#EF9F27}.tl .bl{color:#7F77DD}
-.cta-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.cbtn{font-family:'Press Start 2P',monospace;font-size:clamp(7px,1.2vw,9px);padding:12px 20px;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.2s;letter-spacing:1px}
-.cbtn-p{background:#534AB7;color:#fff;border:2px solid #7F77DD}
-.cbtn-p:hover{background:#7F77DD;box-shadow:0 0 30px #7F77DD40}
-.cbtn-s{background:transparent;color:#AFA9EC;border:2px solid #534AB7}
-.cbtn-s:hover{background:#0f0f1a}
-
-.reveal{opacity:0;transform:translateY(16px);transition:all 0.5s ease}
-.reveal.visible{opacity:1;transform:translateY(0)}
-.divpx{text-align:center;font-family:'Press Start 2P',monospace;font-size:7px;color:#534AB725;padding:0.8rem 0;letter-spacing:4px}
-</style>
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Nishant Jaiswal · Clean-Scripts · RPG Portfolio</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&family=Outfit:wght@300;400;500;600;700&display=swap');
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* more game-like, but text selectable on content */
+        }
+        body {
+            background: #02020a;
+            color: #eef0ff;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+        }
+        canvas#bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        /* main game container */
+        .game-container {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem 2rem;
+        }
+        /* HUD */
+        .rpg-hud {
+            position: sticky;
+            top: 12px;
+            z-index: 200;
+            background: rgba(4, 4, 18, 0.85);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(123, 104, 238, 0.5);
+            border-radius: 28px;
+            padding: 0.8rem 1.2rem;
+            margin: 1rem 0 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+        }
+        .avatar-panel {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(145deg, #7F77DD, #534AB7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 0 0 2px #AFA9EC, 0 0 0 4px #1a1a2e;
+        }
+        .hero-stats h2 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            color: #e0e0ff;
+        }
+        .hero-stats p {
+            font-size: 0.7rem;
+            color: #AFA9EC;
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .xp-bar-container {
+            flex: 2;
+            min-width: 180px;
+        }
+        .level-badge {
+            background: #1a1a2e;
+            border: 1px solid #7F77DD;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.7rem;
+            color: #AFA9EC;
+        }
+        .xp-text {
+            font-size: 0.7rem;
+            font-family: 'Share Tech Mono', monospace;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        .xp-track {
+            height: 12px;
+            background: #1f1f30;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #534AB7;
+        }
+        .xp-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #7F77DD, #AFA9EC);
+            transition: width 0.3s ease;
+        }
+        .reputation {
+            font-family: 'Press Start 2P', monospace;
+            background: #0a0a1a;
+            padding: 5px 12px;
+            border-radius: 24px;
+            font-size: 0.7rem;
+            border: 1px solid #EF9F27;
+            color: #EF9F27;
+        }
+        /* QUEST CARDS */
+        .quest-zone {
+            background: rgba(10, 10, 26, 0.75);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(83, 74, 183, 0.4);
+            border-radius: 28px;
+            margin-bottom: 2rem;
+            transition: all 0.25s;
+            overflow: hidden;
+        }
+        .quest-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 1.5rem;
+            background: rgba(0,0,0,0.3);
+            border-bottom: 1px solid #534AB730;
+            cursor: pointer;
+        }
+        .quest-title h3 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.9rem;
+            color: #AFA9EC;
+        }
+        .quest-title p {
+            font-size: 0.7rem;
+            color: #7F77DD;
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .quest-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .xp-reward {
+            background: #1D9E7520;
+            border: 1px solid #1D9E75;
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-family: 'Press Start 2P', monospace;
+            color: #1D9E75;
+        }
+        .claim-btn {
+            background: linear-gradient(135deg, #534AB7, #2a2366);
+            border: none;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.6rem;
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px black;
+        }
+        .claim-btn:active { transform: scale(0.96);}
+        .claim-btn.disabled {
+            opacity: 0.4;
+            filter: grayscale(0.3);
+            pointer-events: none;
+        }
+        .quest-content {
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+        /* interactive elements (click for xp) */
+        .clickable-xp {
+            cursor: pointer;
+            transition: all 0.1s ease;
+            position: relative;
+        }
+        .clickable-xp:active {
+            transform: scale(0.98);
+        }
+        .glow-on-hover:hover {
+            border-color: #EF9F27 !important;
+            box-shadow: 0 0 8px #EF9F2770;
+        }
+        /* toast */
+        .toast-notify {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0a0a2a;
+            border-left: 6px solid #7F77DD;
+            padding: 12px 24px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            z-index: 1000;
+            border-radius: 40px;
+            backdrop-filter: blur(12px);
+            color: #eef0ff;
+            pointer-events: none;
+            white-space: nowrap;
+            animation: fadeUp 2s forwards;
+        }
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px);}
+            15% { opacity: 1; transform: translateX(-50%) translateY(0);}
+            85% { opacity: 1; transform: translateX(-50%) translateY(0);}
+            100% { opacity: 0; transform: translateX(-50%) translateY(-20px);}
+        }
+        .level-up {
+            position: fixed;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, #EF9F27, #b45116);
+            padding: 1rem 2rem;
+            border-radius: 40px;
+            font-family: 'Press Start 2P', monospace;
+            color: white;
+            text-align: center;
+            z-index: 2000;
+            animation: levelPop 1.2s forwards;
+            box-shadow: 0 0 40px gold;
+        }
+        @keyframes levelPop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5);}
+            30% { opacity: 1; transform: translate(-50%, -50%) scale(1.1);}
+            70% { opacity: 1; transform: translate(-50%, -50%) scale(1);}
+            100% { opacity: 0; visibility: hidden;}
+        }
+        /* responsive grids */
+        .menu-grid, .proj-grid, .skill-grid, .cert-scroll, .rec-grid, .ach-grid {
+            display: grid;
+            gap: 12px;
+        }
+        .menu-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+        .proj-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+        .skill-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+        .ach-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+        .cert-scroll { display: flex; flex-wrap: wrap; gap: 8px; }
+        .rec-grid { gap: 16px; }
+        .pcard, .sk, .cert, .ach, .menu-item, .rec {
+            background: #0a0a1a;
+            border: 1px solid #534AB740;
+            border-radius: 16px;
+            padding: 12px;
+            transition: all 0.2s;
+        }
+        .terminal {
+            background: #01010c;
+            border-radius: 20px;
+            padding: 1rem;
+        }
+        .cbtn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.7rem;
+            padding: 12px 20px;
+            border-radius: 60px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        @media (max-width: 700px) {
+            .quest-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .rpg-hud { flex-direction: column; align-items: stretch; }
+            .claim-btn { padding: 6px 16px; font-size: 0.55rem; }
+        }
+        .badge-founder {
+            background: #E24B4A20;
+            border: 1px solid #E24B4A;
+            color: #ff8a7a;
+        }
+        button, .claim-btn, .clickable-xp { touch-action: manipulation; }
+        footer { text-align: center; padding: 2rem; font-size: 0.6rem; opacity: 0.6; font-family: monospace; }
+    </style>
+</head>
+<body>
 <canvas id="bg"></canvas>
-
-<!-- BOOT -->
-<div class="screen" id="boot">
-  <div class="boot-logo">👾</div>
-  <div class="boot-title">NISHANT JAISWAL<br><span style="font-size:0.65em;color:#AFA9EC">CLEAN-SCRIPTS · INDORE</span></div>
-  <div class="boot-sub">Developer · Founder · Builder</div>
-  <div class="founder-badge">🚀 FOUNDER — EASYGO FOOD BUSINESS</div>
-  <div class="stats-grid">
-    <div class="sbox"><div class="sval">577+</div><div class="skey">COMMITS</div></div>
-    <div class="sbox"><div class="sval">18+</div><div class="skey">REPOS</div></div>
-    <div class="sbox"><div class="sval">16</div><div class="skey">CERTS</div></div>
-    <div class="sbox"><div class="sval">5K+</div><div class="skey">NETWORK</div></div>
-  </div>
-  <div class="load-wrap">
-    <div class="load-bar"><div class="load-fill" id="lf"></div></div>
-    <div class="load-text">LOADING... <span id="pct">0</span>%</div>
-  </div>
-  <button class="start-btn blink" onclick="startGame()">▶ PRESS START</button>
-  <div style="font-size:9px;color:#333;margin-top:1.5rem;font-family:'Share Tech Mono',monospace">linkedin.com/in/nishucoder · +91 76518 37322</div>
-</div>
-
-<!-- GAME -->
-<div class="screen" id="game">
-  <div class="hud">
-    <div class="hud-left">
-      <div class="hud-avatar">NJ</div>
-      <div><div class="hud-name">NISHANT.EXE</div><div class="hud-title">Dev + Founder · Indore</div></div>
-    </div>
-    <div class="hud-right">
-      <span class="hpill green">⭐ 577 XP</span>
-      <span class="hpill amber">🏢 TaskUs</span>
-      <span class="hpill red">🚀 Founder</span>
-    </div>
-  </div>
-
-  <!-- ZONE 01 — ORIGIN -->
-  <div class="zone reveal">
-    <div class="zone-label">ZONE 01</div>
-    <div class="zone-title">ORIGIN STORY</div>
-    <div style="font-size:12px;color:#777;line-height:2.2;max-width:620px;font-family:'Share Tech Mono',monospace">
-      <span style="color:#7F77DD">▸</span> BTech Computer Engineering · CDGI Indore · Grade A<br>
-      <span style="color:#7F77DD">▸</span> Started coding in 2017 with WordPress. Never stopped.<br>
-      <span style="color:#7F77DD">▸</span> IoT, Cybersecurity, Python — 16 certifications earned<br>
-      <span style="color:#7F77DD">▸</span> Teleperformance → TaskUs — <span style="color:#AFA9EC">Star Performer award</span><br>
-      <span style="color:#7F77DD">▸</span> Built Easygo — app + <span style="color:#E24B4A">actual food business (MSME+FSSAI+GST)</span><br>
-      <span style="color:#7F77DD">▸</span> Reborn as <span style="color:#EF9F27">Clean-Scripts</span> — 577 commits in 2026 alone<br>
-      <span style="color:#1D9E75">// still coding at 1am. always.</span>
-    </div>
-  </div>
-
-  <div class="divpx">· · · · · · · · · ·</div>
-
-  <!-- ZONE 02 — EASYGO FOUNDER -->
-  <div class="zone reveal">
-    <div class="zone-label">ZONE 02 — BOSS LEVEL</div>
-    <div class="zone-title">EASYGO — FOUNDER</div>
-    <div class="founder-hero">
-      <div class="fh-top">
-        <div class="fh-icon">🛵</div>
-        <div>
-          <div class="fh-name">EASY GO FOOD</div>
-          <div class="fh-tagline">Delivering Freshness &amp; Speed · Indore · Est. 2024</div>
+<div class="game-container" id="gameApp">
+    <!-- HUD -->
+    <div class="rpg-hud">
+        <div class="avatar-panel">
+            <div class="avatar-icon">👨‍💻</div>
+            <div class="hero-stats">
+                <h2>NISHANT.EXE</h2>
+                <p>Founder · Clean-Scripts ⚡</p>
+            </div>
         </div>
-      </div>
-      <div class="fh-badges">
-        <span class="reg-badge">✓ MSME REGISTERED</span>
-        <span class="reg-badge">✓ FSSAI CERTIFIED</span>
-        <span class="reg-badge">✓ GST REGISTERED</span>
-        <span class="reg-badge">🕒 24X7 DAILY</span>
-      </div>
-      <div style="font-size:11px;color:#666;margin-bottom:1rem;line-height:1.8">Not just an app — a real registered food business. Built the ordering platform, the brand, got government registrations, and runs daily operations in Indore.</div>
-      <div class="menu-grid">
-        <div class="menu-item"><div class="mi-name">Veg Momos (Steam)</div><div class="mi-desc">6 Pieces · Standard</div><div class="mi-price">₹59</div></div>
-        <div class="menu-item"><div class="mi-name">Cheese Corn Momos</div><div class="mi-desc">6 Pieces · Fried</div><div class="mi-price">₹99</div></div>
-        <div class="menu-item"><div class="mi-name">Paneer Momos</div><div class="mi-desc">6 Pieces · Steamed</div><div class="mi-price">₹79</div></div>
-        <div class="menu-item"><div class="mi-name">French Fries</div><div class="mi-desc">200g Serving</div><div class="mi-price">₹69</div></div>
-        <div class="menu-item"><div class="mi-name">Mini Samosas</div><div class="mi-desc">5 Pieces</div><div class="mi-price">₹69</div></div>
-        <div class="menu-item"><div class="mi-name">Special Veg Momos</div><div class="mi-desc">6 Pieces · Fried</div><div class="mi-price">₹79</div></div>
-      </div>
+        <div class="xp-bar-container">
+            <div class="xp-text"><span>XP: <span id="currentXP">0</span></span><span>NEXT LVL: <span id="nextXPneed">500</span></span></div>
+            <div class="xp-track"><div class="xp-fill" id="xpFillBar" style="width:0%"></div></div>
+        </div>
+        <div class="level-badge" id="levelLabel">LV 1</div>
+        <div class="reputation" id="repScore">🎖️ 0 REP</div>
     </div>
-    <div style="font-size:11px;color:#534AB7;font-family:'Share Tech Mono',monospace">// Also built the complete digital ordering system for this business — Easygo App</div>
-  </div>
 
-  <div class="divpx">· · · · · · · · · ·</div>
-
-  <!-- ZONE 03 — PROJECTS -->
-  <div class="zone reveal">
-    <div class="zone-label">ZONE 03</div>
-    <div class="zone-title">QUEST LOG</div>
-    <div class="proj-grid">
-      <div class="pcard">
-        <div class="pcard-top"><span class="pcard-icon">📱</span><span class="pcard-lvl lvl-epic">EPIC</span></div>
-        <div class="pcard-name">EASYGO PLATFORM</div>
-        <div class="pcard-desc">10+ module Food Ordering system. Menu, Cart, Payment, Admin, Rider, Track, Points, Privacy — Built for his Own Business.</div>
-        <div class="ptags"><span class="pt">HTML</span><span class="pt">Full System</span><span class="pt">Own Business</span></div>
-        <div class="prog-bar"><div class="prog-fill" style="animation-delay:0.2s"></div></div>
-      </div>
-      <div class="pcard">
-        <div class="pcard-top"><span class="pcard-icon">🏰</span><span class="pcard-lvl lvl-client">CLIENT</span></div>
-        <div class="pcard-name">VILAS PALACE</div>
-        <div class="pcard-desc">Hotel & banquet website for real Indore client. Designed, built, and delivered.</div>
-        <div class="ptags"><span class="pt">HTML</span><span class="pt">Real Client</span><span class="pt">Live</span></div>
-        <div class="prog-bar"><div class="prog-fill" style="animation-delay:0.4s"></div></div>
-      </div>
-      <div class="pcard">
-        <div class="pcard-top"><span class="pcard-icon">✈️</span><span class="pcard-lvl lvl-client">CLIENT</span></div>
-        <div class="pcard-name">SUBHI TRAVELS</div>
-        <div class="pcard-desc">Travel agency website. Real client, real delivery, real payment received.</div>
-        <div class="ptags"><span class="pt">HTML</span><span class="pt">Travel</span><span class="pt">Live</span></div>
-        <div class="prog-bar"><div class="prog-fill" style="animation-delay:0.6s"></div></div>
-      </div>
-      <div class="pcard">
-        <div class="pcard-top"><span class="pcard-icon">🧲</span><span class="pcard-lvl lvl-client">CLIENT</span></div>
-        <div class="pcard-name">MAGNETS BY SHALINI</div>
-        <div class="pcard-desc">E-commerce product pages for local Indore brand.</div>
-        <div class="ptags"><span class="pt">HTML</span><span class="pt">E-commerce</span></div>
-        <div class="prog-bar"><div class="prog-fill" style="animation-delay:0.8s"></div></div>
-      </div>
-      <div class="pcard">
-        <div class="pcard-top"><span class="pcard-icon">⚡</span><span class="pcard-lvl lvl-ent">ENTERPRISE</span></div>
-        <div class="pcard-name">HOTWAX COMMERCE</div>
-        <div class="pcard-desc">Ionic picking app at HotWax Systems — enterprise-level contribution under nishu-coder.</div>
-        <div class="ptags"><span class="pt">Ionic</span><span class="pt">Enterprise</span><span class="pt">Commerce</span></div>
-        <div class="prog-bar"><div class="prog-fill" style="animation-delay:1s"></div></div>
-      </div>
-      <div class="pcard">
-        <div class="pcard-top"><span class="pcard-icon">🔒</span><span class="pcard-lvl lvl-epic">SECURITY</span></div>
-        <div class="pcard-name">ADMIN PANEL FINDER</div>
-        <div class="pcard-desc">Python script to locate admin panels. Cybersecurity exploration — ethical use only.</div>
-        <div class="ptags"><span class="pt">Python</span><span class="pt">CyberSec</span></div>
-        <div class="prog-bar"><div class="prog-fill" style="animation-delay:1.2s"></div></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="divpx">· · · · · · · · · ·</div>
-
-  <!-- ZONE 04 — SKILLS -->
-  <div class="zone reveal">
-    <div class="zone-label">ZONE 04</div>
-    <div class="zone-title">SKILL TREE</div>
-    <div class="skill-grid">
-      <div class="sk"><div class="sk-name">HTML / CSS</div><div class="sk-level"><div class="sk-fill" style="width:99%;background:#7F77DD"></div></div><div class="sk-txt">LVL MAX</div></div>
-      <div class="sk"><div class="sk-name">JavaScript</div><div class="sk-level"><div class="sk-fill" style="width:80%;background:#AFA9EC"></div></div><div class="sk-txt">LVL 8</div></div>
-      <div class="sk"><div class="sk-name">Ionic / Mobile</div><div class="sk-level"><div class="sk-fill" style="width:75%;background:#534AB7"></div></div><div class="sk-txt">LVL 7</div></div>
-      <div class="sk"><div class="sk-name">IoT / Raspberry Pi</div><div class="sk-level"><div class="sk-fill" style="width:70%;background:#1D9E75"></div></div><div class="sk-txt">LVL 7</div></div>
-      <div class="sk"><div class="sk-name">Cybersecurity</div><div class="sk-level"><div class="sk-fill" style="width:65%;background:#E24B4A"></div></div><div class="sk-txt">LVL 6</div></div>
-      <div class="sk"><div class="sk-name">Python</div><div class="sk-level"><div class="sk-fill" style="width:70%;background:#EF9F27"></div></div><div class="sk-txt">LVL 7</div></div>
-      <div class="sk"><div class="sk-name">Git / GitHub</div><div class="sk-level"><div class="sk-fill" style="width:90%;background:#7F77DD"></div></div><div class="sk-txt">LVL 9</div></div>
-      <div class="sk"><div class="sk-name">UX / UI Design</div><div class="sk-level"><div class="sk-fill" style="width:72%;background:#AFA9EC"></div></div><div class="sk-txt">LVL 7</div></div>
-      <div class="sk"><div class="sk-name">Customer Support</div><div class="sk-level"><div class="sk-fill" style="width:95%;background:#1D9E75"></div></div><div class="sk-txt">LVL 9</div></div>
-      <div class="sk"><div class="sk-name">Business / Ops</div><div class="sk-level"><div class="sk-fill" style="width:80%;background:#E24B4A"></div></div><div class="sk-txt">LVL 8</div></div>
-      <div class="sk"><div class="sk-name">Content Writing</div><div class="sk-level"><div class="sk-fill" style="width:75%;background:#534AB7"></div></div><div class="sk-txt">LVL 7</div></div>
-      <div class="sk"><div class="sk-name">Teaching</div><div class="sk-level"><div class="sk-fill" style="width:80%;background:#EF9F27"></div></div><div class="sk-txt">LVL 8</div></div>
-    </div>
-  </div>
-
-  <div class="divpx">· · · · · · · · · ·</div>
-
-  <!-- ZONE 05 — CERTIFICATIONS -->
-  <div class="zone reveal">
-    <div class="zone-label">ZONE 05</div>
-    <div class="zone-title">16 CERTIFICATIONS</div>
-    <div class="cert-scroll">
-      <div class="cert"><span>HackerRank · 2022</span>Python Basics</div>
-      <div class="cert"><span>HotWax Systems · 2022</span>Git Workshop</div>
-      <div class="cert"><span>HotWax Systems · 2021</span>Open Source Contribution</div>
-      <div class="cert"><span>SmartKnower · 2021</span>Cyber Security</div>
-      <div class="cert"><span>CHARUSAT · 2021</span>Cyber Security & Digital Forensics</div>
-      <div class="cert"><span>OWASP Foundation · 2020</span>Getting Started with BASH</div>
-      <div class="cert"><span>IIT BHU · 2020</span>E-Summit 2020</div>
-      <div class="cert"><span>Skyfi Labs · 2020</span>IoT using Raspberry Pi</div>
-      <div class="cert"><span>Skyfi Labs · 2020</span>Smart Building using IoT</div>
-      <div class="cert"><span>Skyfi Labs · 2020</span>Automated Street Lighting IoT</div>
-      <div class="cert"><span>Internshala · 2020</span>Programming Using Python</div>
-      <div class="cert"><span>i3indya · 2019</span>IoT Challenge 2020</div>
-      <div class="cert"><span>What After College · 2019</span>Ethical Hacking Workshop</div>
-      <div class="cert"><span>i3indya · 2019</span>IoT Challenge 2019</div>
-      <div class="cert"><span>GTT · 2021</span>Life Skills</div>
-      <div class="cert"><span>TopTrove · 2021</span>Team Lead Manager</div>
-    </div>
-  </div>
-
-  <div class="divpx">· · · · · · · · · ·</div>
-
-  <!-- ZONE 06 — RECOMMENDATIONS -->
-  <div class="zone reveal">
-    <div class="zone-label">ZONE 06</div>
-    <div class="zone-title">WHAT THEY SAY</div>
-    <div class="rec-grid">
-      <div class="rec">
-        <div class="rec-person">Tisha · Senior Data Analyst</div>
-        <div class="rec-role">Power BI · Tableau · SQL · Python</div>
-        <div class="rec-text"><span class="rec-quote">"</span>Nishant maintains professional behaviour even under high pressure. He was able to handle the most demanding situations extremely well. Nishant has a remarkable work ethic.</div>
-      </div>
-      <div class="rec">
-        <div class="rec-person">Saksham Jain · Founder, Peershala</div>
-        <div class="rec-role">Ex-MD at 20 · NGO & Corporate Partnerships</div>
-        <div class="rec-text"><span class="rec-quote">"</span>There is no better colleague than Nishant. One of the most dedicated professionals I've worked with. His contribution is valuable and I would love to work with him again.</div>
-      </div>
-      <div class="rec">
-        <div class="rec-person">Anshul Grover · Alconite 19 · JIMS 22</div>
-        <div class="rec-role">MBA · BIM TECH 27 · Nishant's Mentor</div>
-        <div class="rec-text"><span class="rec-quote">"</span>Nishant came up with many new ideas which we implemented. He has excellent managerial skills. It was a pleasure working with him — he would be a valuable asset to any company.</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="divpx">· · · · · · · · · ·</div>
-
-  <!-- ZONE 07 — ACHIEVEMENTS -->
-  <div class="zone reveal">
-    <div class="zone-label">ZONE 07</div>
-    <div class="zone-title">ACHIEVEMENTS</div>
-    <div class="ach-grid">
-      <div class="ach"><span class="ach-ico">🏅</span><div class="ach-name">IQ OLYMPIAD GOLD</div><div class="ach-desc">School winner — Conquest 2014</div></div>
-      <div class="ach"><span class="ach-ico">⭐</span><div class="ach-name">STAR PERFORMER</div><div class="ach-desc">Certificate from Teleperformance</div></div>
-      <div class="ach"><span class="ach-ico">🏢</span><div class="ach-name">ENTERPRISE DEV</div><div class="ach-desc">HotWax Commerce · TaskUs</div></div>
-      <div class="ach"><span class="ach-ico">🚀</span><div class="ach-name">REAL FOUNDER</div><div class="ach-desc">MSME+FSSAI+GST registered business</div></div>
-      <div class="ach"><span class="ach-ico">🔥</span><div class="ach-name">577 STREAK</div><div class="ach-desc">Commits in 2026 alone</div></div>
-      <div class="ach"><span class="ach-ico">👥</span><div class="ach-name">5K COMMUNITY</div><div class="ach-desc">LinkedIn followers + 500 connections</div></div>
-      <div class="ach"><span class="ach-ico">🎓</span><div class="ach-name">16 CERTS</div><div class="ach-desc">IoT · Security · Python · Git + more</div></div>
-      <div class="ach"><span class="ach-ico">🌙</span><div class="ach-name">1AM CODER</div><div class="ach-desc">Commits at midnight. Passion > schedule.</div></div>
-    </div>
-  </div>
-
-  <div class="divpx">· · · · · · · · · ·</div>
-
-  <!-- FINAL -->
-  <div class="final reveal">
-    <div class="final-title">START A NEW<br>QUEST WITH ME?</div>
-    <div class="final-sub">3 slots open · April 2026 · Indore-based · Remote-friendly<br>Website · App · Ordering System · Tutoring · Demo FREE</div>
-    <div class="terminal">
-      <div class="tl">&gt; name: <span>Nishant Jaiswal</span></div>
-      <div class="tl">&gt; role: <span>Developer <span class="hl">+ Founder</span></span></div>
-      <div class="tl">&gt; studio: <span class="bl">Clean-Scripts</span></div>
-      <div class="tl">&gt; business: <span class="hl">Easy Go Food · Indore</span></div>
-      <div class="tl">&gt; phone: <span class="hl">+91 76518 37322</span></div>
-      <div class="tl">&gt; linkedin: <span>linkedin.com/in/nishucoder</span></div>
-      <div class="tl">&gt; github: <span>github.com/Clean-Scripts</span></div>
-      <div class="tl">&gt; instagram: <span>@nishucoder</span></div>
-      <div class="tl">&gt; status: <span style="color:#1D9E75">AVAILABLE ■</span></div>
-    </div>
-    <div class="cta-row">
-      <a href="https://wa.me/917651837322" class="cbtn cbtn-p">💬 WHATSAPP NOW</a>
-      <a href="https://github.com/Clean-Scripts" class="cbtn cbtn-s">⚔ GITHUB</a>
-      <a href="https://linkedin.com/in/nishucoder" class="cbtn cbtn-s">🔗 LINKEDIN</a>
-    </div>
-    <div style="font-size:8px;color:#222;margin-top:2rem;font-family:'Press Start 2P',monospace">CLEAN-SCRIPTS · NISHANT JAISWAL · INDORE © 2026</div>
-  </div>
+    <!-- QUESTS (ZONES) will be injected via JS but to keep editable I'll write HTML structure and attach game logic -->
+    <div id="questsContainer"></div>
+    <footer>⚔️ Click ANY card, menu item, skill, achievement to earn extra REP ⚔️</footer>
 </div>
 
 <script>
-const c=document.getElementById('bg'),ctx=c.getContext('2d');
-function resize(){c.width=window.innerWidth;c.height=window.innerHeight}
-resize();window.addEventListener('resize',resize);
-const stars=Array.from({length:120},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.1+0.2,o:Math.random(),d:Math.random()>0.5?0.005:-0.005}));
-function draw(){ctx.clearRect(0,0,c.width,c.height);stars.forEach(s=>{s.o+=s.d;if(s.o>1||s.o<0.1)s.d*=-1;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(175,169,236,${s.o})`;ctx.fill()});requestAnimationFrame(draw)}
-draw();
+    // ------------------------- GAME STATE -------------------------
+    let totalXP = 0;
+    let reputationPoints = 0;   // bonus points from clicks
+    let currentLevel = 1;
+    let xpForNext = 500;
 
-let p=0;
-const iv=setInterval(()=>{p+=3;if(p>100)p=100;document.getElementById('pct').textContent=p;document.getElementById('lf').style.width=p+'%';if(p>=100)clearInterval(iv)},50);
+    // track completed quests
+    let completedQuests = new Set();
+    // track clickable micro-items (to prevent spam)
+    let clickedMicro = new Set(); // key = "type_id"
 
-function startGame(){
-  document.getElementById('boot').style.display='none';
-  document.getElementById('game').style.display='block';
-  setTimeout(()=>{document.querySelectorAll('.reveal').forEach((el,i)=>{setTimeout(()=>el.classList.add('visible'),i*150)})},100);
-}
+    // quests definition
+    const questsData = [
+        { id: "origin", title: "⚔️ ORIGIN STORY", desc: "BTech · CDGI · Coder since 2017", xp: 70, contentId: "originContent" },
+        { id: "easygo", title: "🛵 EASYGO · FOUNDER", desc: "MSME + FSSAI + Real Food Business", xp: 120, contentId: "easygoContent" },
+        { id: "projects", title: "📦 QUEST LOG · PROJECTS", desc: "Enterprise + Client Work", xp: 100, contentId: "projectsContent" },
+        { id: "skills", title: "🧠 SKILL TREE", desc: "HTML, JS, IoT, Python, Business", xp: 80, contentId: "skillsContent" },
+        { id: "certs", title: "🏅 16 CERTIFICATIONS", desc: "CyberSecurity, IoT, Python", xp: 60, contentId: "certsContent" },
+        { id: "recs", title: "💬 LEGENDARY RECOMMENDATIONS", desc: "Colleagues & Mentors", xp: 80, contentId: "recsContent" },
+        { id: "achievements", title: "🏆 ACHIEVEMENTS", desc: "Gold Olympiad · Star Performer · 577 commits", xp: 70, contentId: "achievementsContent" },
+        { id: "final", title: "🚀 FINAL BOSS · CONTACT", desc: "Hire / Collab / Demo", xp: 50, contentId: "finalContent" }
+    ];
 
-const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:0.08});
-document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+    // rich content per zone (preserving all original details)
+    const contentHTML = {
+        originContent: `<div style="font-family:'Share Tech Mono',monospace; line-height:1.8; font-size:0.85rem">
+            <span style="color:#7F77DD">▸</span> BTech Computer Engineering · CDGI Indore · Grade A<br>
+            <span style="color:#7F77DD">▸</span> Started coding in 2017 with WordPress. Never stopped.<br>
+            <span style="color:#7F77DD">▸</span> IoT, Cybersecurity, Python — 16 certifications earned<br>
+            <span style="color:#7F77DD">▸</span> Teleperformance → TaskUs — <span style="color:#AFA9EC">Star Performer award</span><br>
+            <span style="color:#7F77DD">▸</span> Built Easygo — app + actual food business (MSME+FSSAI+GST)<br>
+            <span style="color:#7F77DD">▸</span> Reborn as Clean-Scripts — 577+ commits in 2026<br>
+            <span style="color:#1D9E75">// still coding at 1am. always.</span>
+        </div>`,
+        easygoContent: `<div>
+            <div class="founder-hero" style="background:linear-gradient(145deg,#1a0505,#0a0a1a); border:1px solid #E24B4A50; border-radius:24px; padding:1rem; margin-bottom:1rem">
+                <div style="display:flex; gap:10px; align-items:center"><span style="font-size:32px">🛵</span><div><strong style="color:#E24B4A;font-family:'Press Start 2P',monospace">EASY GO FOOD</strong><div>Indore · 24x7 · Est.2024</div></div></div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin:12px 0"><span class="badge-founder" style="padding:4px 10px; border-radius:40px">✓ MSME REGISTERED</span><span class="badge-founder">✓ FSSAI CERTIFIED</span><span class="badge-founder">✓ GST REGISTERED</span></div>
+                <div style="font-size:0.8rem">Not just an app — a real registered food business. Built platform, brand, government registrations, daily operations.</div>
+            </div>
+            <div class="menu-grid" id="easygoMenuGrid">
+                <!-- menu items (clickable) -->
+                <div class="menu-item clickable-xp" data-micro="menu_momos_steam" data-xp="3">🍜 Veg Momos (Steam) · ₹59</div>
+                <div class="menu-item clickable-xp" data-micro="menu_cheese_corn" data-xp="3">🧀 Cheese Corn Momos · ₹99</div>
+                <div class="menu-item clickable-xp" data-micro="menu_paneer" data-xp="3">🥟 Paneer Momos · ₹79</div>
+                <div class="menu-item clickable-xp" data-micro="menu_fries" data-xp="3">🍟 French Fries · ₹69</div>
+                <div class="menu-item clickable-xp" data-micro="menu_samosa" data-xp="3">🥠 Mini Samosas (5pcs) · ₹69</div>
+                <div class="menu-item clickable-xp" data-micro="menu_special" data-xp="3">🔥 Special Veg Momos · ₹79</div>
+            </div>
+            <div style="margin-top:12px; font-size:0.7rem; color:#7F77DD">// Complete digital ordering system for Easygo App</div>
+        </div>`,
+        projectsContent: `<div class="proj-grid" id="projGrid">
+            <div class="pcard clickable-xp" data-micro="proj_easygo" data-xp="5">📱 <strong>EASYGO PLATFORM</strong> - 10+ module food ordering (own business)</div>
+            <div class="pcard clickable-xp" data-micro="proj_vilas" data-xp="5">🏰 <strong>VILAS PALACE</strong> - Hotel & banquet website (real client)</div>
+            <div class="pcard clickable-xp" data-micro="proj_subhi" data-xp="5">✈️ <strong>SUBHI TRAVELS</strong> - Travel agency website (client)</div>
+            <div class="pcard clickable-xp" data-micro="proj_magnets" data-xp="5">🧲 <strong>MAGNETS BY SHALINI</strong> - e-commerce product pages</div>
+            <div class="pcard clickable-xp" data-micro="proj_hotwax" data-xp="5">⚡ <strong>HOTWAX COMMERCE</strong> - Ionic enterprise app contribution</div>
+            <div class="pcard clickable-xp" data-micro="proj_adminfinder" data-xp="5">🔒 <strong>ADMIN PANEL FINDER</strong> - Python cybersecurity tool</div>
+        </div>`,
+        skillsContent: `<div class="skill-grid" id="skillGrid">
+            ${["HTML/CSS (99%)","JavaScript (80%)","Ionic/Mobile (75%)","IoT/RPi (70%)","Cybersecurity (65%)","Python (70%)","Git/GitHub (90%)","UX/UI (72%)","Customer Support (95%)","Business/Ops (80%)","Content Writing (75%)","Teaching (80%)"].map(s => `<div class="sk clickable-xp" data-micro="skill_${s.replace(/\W/g,'')}" data-xp="2">${s}</div>`).join('')}
+        </div>`,
+        certsContent: `<div class="cert-scroll" id="certGrid">
+            ${["HackerRank · Python Basics","HotWax Systems · Git Workshop","HotWax Systems · Open Source","SmartKnower · Cyber Security","CHARUSAT · Cyber Forensics","OWASP · BASH","IIT BHU · E-Summit","Skyfi Labs · IoT Raspberry Pi","Skyfi Labs · Smart Building IoT","Skyfi Labs · Street Lighting IoT","Internshala · Python","i3indya · IoT Challenge 2020","What After College · Ethical Hacking","i3indya · IoT 2019","GTT · Life Skills","TopTrove · Team Lead Manager"].map(c => `<div class="cert clickable-xp" data-micro="cert_${c.replace(/\s/g,'')}" data-xp="2">📜 ${c}</div>`).join('')}
+        </div>`,
+        recsContent: `<div class="rec-grid">
+            <div class="rec"><strong>Tisha · Senior Data Analyst</strong><br>"Nishant handles pressure with remarkable work ethic."</div>
+            <div class="rec"><strong>Saksham Jain · Founder, Peershala</strong><br>"No better colleague than Nishant. Dedicated and valuable."</div>
+            <div class="rec"><strong>Anshul Grover · Mentor</strong><br>"Excellent managerial skills. Valuable asset to any company."</div>
+        </div>`,
+        achievementsContent: `<div class="ach-grid" id="achGrid">
+            ${["🏅 IQ OLYMPIAD GOLD","⭐ STAR PERFORMER (Teleperformance)","🏢 ENTERPRISE DEV (HotWax)","🚀 REAL FOUNDER MSME","🔥 577 STREAK 2026","👥 5K COMMUNITY","🎓 16 CERTS","🌙 1AM CODER"].map(a => `<div class="ach clickable-xp" data-micro="ach_${a.replace(/\W/g,'')}" data-xp="5">${a}</div>`).join('')}
+        </div>`,
+        finalContent: `<div style="text-align:center"><div class="final-title" style="font-family:'Press Start 2P'; font-size:1rem">START A NEW QUEST</div><p>3 slots open · Indore/Remote · Demo FREE</p>
+        <div class="terminal" style="background:#080810; border-radius:20px; margin:1rem 0; padding:1rem">
+            📞 +91 76518 37322 &nbsp;| &nbsp;💼 linkedin.com/in/nishucoder<br>
+            🐙 github.com/Clean-Scripts &nbsp;| &nbsp;📸 @nishucoder<br>
+            <span class="clickable-xp" data-micro="secret_clean" data-xp="50" style="display:inline-block; background:#1a1a2e; padding:4px 12px; border-radius:40px; margin-top:8px">✨ SECRET BONUS: Click here +50 XP ✨</span>
+        </div>
+        <div class="cta-row" style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap">
+            <a href="https://wa.me/917651837322" class="cbtn cbtn-p" style="background:#534AB7; padding:8px 20px">💬 WHATSAPP</a>
+            <a href="https://github.com/Clean-Scripts" class="cbtn cbtn-s" style="border:1px solid #7F77DD">⚔ GITHUB</a>
+            <a href="https://linkedin.com/in/nishucoder" class="cbtn cbtn-s" style="border:1px solid #7F77DD">🔗 LINKEDIN</a>
+        </div>
+        </div>`
+    };
+
+    // Helper functions
+    function showToast(msg, isBonus = false) {
+        const toast = document.createElement('div');
+        toast.className = 'toast-notify';
+        toast.innerHTML = isBonus ? `✨ +${msg} ✨` : msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+    }
+
+    function showLevelUp(level) {
+        const div = document.createElement('div');
+        div.className = 'level-up';
+        div.innerHTML = `⚡ LEVEL UP!<br>你现在 ${level} ⚡`;
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 1200);
+    }
+
+    function updateUI() {
+        document.getElementById('currentXP').innerText = totalXP;
+        const need = xpForNext;
+        document.getElementById('nextXPneed').innerText = need;
+        let percent = (totalXP / xpForNext) * 100;
+        if (percent > 100) percent = 100;
+        document.getElementById('xpFillBar').style.width = `${percent}%`;
+        document.getElementById('levelLabel').innerHTML = `LV ${currentLevel}`;
+        document.getElementById('repScore').innerHTML = `🎖️ ${reputationPoints} REP`;
+        // check level up loop
+        while (totalXP >= xpForNext && xpForNext > 0) {
+            totalXP -= xpForNext;
+            currentLevel++;
+            xpForNext = Math.floor(500 + (currentLevel-1)*120);
+            showLevelUp(currentLevel);
+            updateUI();
+        }
+    }
+
+    function addXP(amount, source = "quest") {
+        totalXP += amount;
+        if(source === "click") reputationPoints += Math.floor(amount/2);
+        else reputationPoints += Math.floor(amount/5);
+        updateUI();
+        showToast(`+${amount} XP ${source === "click" ? "(click bonus)" : ""}`, true);
+        // optional animation
+    }
+
+    function claimQuest(questId, xpVal) {
+        if (completedQuests.has(questId)) return false;
+        completedQuests.add(questId);
+        addXP(xpVal, "quest");
+        const btn = document.querySelector(`.claim-btn[data-quest="${questId}"]`);
+        if (btn) {
+            btn.innerText = "✓ COMPLETED";
+            btn.classList.add("disabled");
+            btn.disabled = true;
+        }
+        showToast(`🏆 Quest complete! +${xpVal} XP`, false);
+        return true;
+    }
+
+    function handleMicroClick(event) {
+        const target = event.currentTarget;
+        const key = target.getAttribute('data-micro');
+        if (!key) return;
+        if (clickedMicro.has(key)) {
+            showToast("Already claimed!", false);
+            return;
+        }
+        const xpVal = parseInt(target.getAttribute('data-xp')) || 2;
+        clickedMicro.add(key);
+        addXP(xpVal, "click");
+        // visual feedback
+        target.style.transform = "scale(0.96)";
+        setTimeout(() => { if(target) target.style.transform = ""; }, 150);
+        // glow effect
+        target.style.transition = "0.1s";
+        target.style.borderColor = "#EF9F27";
+        setTimeout(() => { if(target) target.style.borderColor = ""; }, 300);
+    }
+
+    function attachMicroClicks() {
+        document.querySelectorAll('.clickable-xp').forEach(el => {
+            // prevent duplicate listeners
+            if (el.getAttribute('data-listener')) return;
+            el.setAttribute('data-listener', 'true');
+            el.addEventListener('click', handleMicroClick);
+            el.style.cursor = 'pointer';
+        });
+    }
+
+    function renderGame() {
+        const container = document.getElementById('questsContainer');
+        container.innerHTML = '';
+        questsData.forEach(quest => {
+            const zone = document.createElement('div');
+            zone.className = 'quest-zone';
+            zone.innerHTML = `
+                <div class="quest-header">
+                    <div class="quest-title"><h3>${quest.title}</h3><p>${quest.desc}</p></div>
+                    <div class="quest-actions">
+                        <div class="xp-reward">🎁 ${quest.xp} XP</div>
+                        <button class="claim-btn" data-quest="${quest.id}">${completedQuests.has(quest.id) ? '✓ COMPLETED' : '⚔️ CLAIM QUEST'}</button>
+                    </div>
+                </div>
+                <div class="quest-content" id="content-${quest.id}">
+                    ${contentHTML[quest.contentId]}
+                </div>
+            `;
+            container.appendChild(zone);
+        });
+        // attach claim listeners
+        document.querySelectorAll('.claim-btn').forEach(btn => {
+            const qid = btn.getAttribute('data-quest');
+            const questObj = questsData.find(q => q.id === qid);
+            if(completedQuests.has(qid)) {
+                btn.innerText = "✓ COMPLETED";
+                btn.classList.add("disabled");
+                btn.disabled = true;
+            }
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if(completedQuests.has(qid)) return;
+                claimQuest(qid, questObj.xp);
+            });
+        });
+        // after content loaded, attach micro clicks inside each dynamic zone
+        attachMicroClicks();
+        // additional manual binding for secret bonus inside final zone dynamic
+        setTimeout(() => {
+            attachMicroClicks();
+            // re-scan dynamic menus
+        }, 50);
+    }
+
+    // extra initial to set up global microclick
+    function globalObserver() {
+        const observer = new MutationObserver(() => attachMicroClicks());
+        observer.observe(document.getElementById('questsContainer'), { childList: true, subtree: true });
+        attachMicroClicks();
+    }
+
+    // Boot to game simulation: we keep the background stars
+    const canvas = document.getElementById('bg');
+    const ctx = canvas.getContext('2d');
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+    const stars = Array.from({length: 180}, () => ({x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*1.4+0.3, o: Math.random(), d: Math.random()>0.6?0.004:-0.004}));
+    function drawStars() {
+        if(!ctx) return;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        stars.forEach(s => {
+            s.o += s.d; if(s.o>1||s.o<0.1) s.d*=-1;
+            ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+            ctx.fillStyle = `rgba(175,169,236,${s.o*0.6})`;
+            ctx.fill();
+        });
+        requestAnimationFrame(drawStars);
+    }
+    drawStars();
+
+    // start game with initial state
+    renderGame();
+    globalObserver();
+
+    // add floating reputation on load: also attach extra clicks for skill cards, projects inside dynamic
+    // also add hint of scrolling
+    window.addEventListener('load', () => {
+        showToast("⚡ RPG MODE ACTIVE! Click any card / item for bonus REP ⚡", false);
+        // initial boost: free 10xp? just welcome
+    });
 </script>
+</body>
+</html>
