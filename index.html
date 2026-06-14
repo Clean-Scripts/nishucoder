@@ -1,579 +1,426 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
-    <title>Nishant Jaiswal · Clean-Scripts · RPG Portfolio</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&family=Outfit:wght@300;400;500;600;700&display=swap');
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none; /* more game-like, but text selectable on content */
-        }
-        body {
-            background: #02020a;
-            color: #eef0ff;
-            font-family: 'Outfit', sans-serif;
-            overflow-x: hidden;
-        }
-        canvas#bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            pointer-events: none;
-        }
-        /* main game container */
-        .game-container {
-            position: relative;
-            z-index: 2;
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 1rem 2rem;
-        }
-        /* HUD */
-        .rpg-hud {
-            position: sticky;
-            top: 12px;
-            z-index: 200;
-            background: rgba(4, 4, 18, 0.85);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(123, 104, 238, 0.5);
-            border-radius: 28px;
-            padding: 0.8rem 1.2rem;
-            margin: 1rem 0 2rem;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
-        }
-        .avatar-panel {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .avatar-icon {
-            width: 48px;
-            height: 48px;
-            background: linear-gradient(145deg, #7F77DD, #534AB7);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 26px;
-            box-shadow: 0 0 0 2px #AFA9EC, 0 0 0 4px #1a1a2e;
-        }
-        .hero-stats h2 {
-            font-family: 'Press Start 2P', monospace;
-            font-size: 0.75rem;
-            letter-spacing: 1px;
-            color: #e0e0ff;
-        }
-        .hero-stats p {
-            font-size: 0.7rem;
-            color: #AFA9EC;
-            font-family: 'Share Tech Mono', monospace;
-        }
-        .xp-bar-container {
-            flex: 2;
-            min-width: 180px;
-        }
-        .level-badge {
-            background: #1a1a2e;
-            border: 1px solid #7F77DD;
-            padding: 0.2rem 1rem;
-            border-radius: 30px;
-            font-family: 'Press Start 2P', monospace;
-            font-size: 0.7rem;
-            color: #AFA9EC;
-        }
-        .xp-text {
-            font-size: 0.7rem;
-            font-family: 'Share Tech Mono', monospace;
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 5px;
-        }
-        .xp-track {
-            height: 12px;
-            background: #1f1f30;
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid #534AB7;
-        }
-        .xp-fill {
-            width: 0%;
-            height: 100%;
-            background: linear-gradient(90deg, #7F77DD, #AFA9EC);
-            transition: width 0.3s ease;
-        }
-        .reputation {
-            font-family: 'Press Start 2P', monospace;
-            background: #0a0a1a;
-            padding: 5px 12px;
-            border-radius: 24px;
-            font-size: 0.7rem;
-            border: 1px solid #EF9F27;
-            color: #EF9F27;
-        }
-        /* QUEST CARDS */
-        .quest-zone {
-            background: rgba(10, 10, 26, 0.75);
-            backdrop-filter: blur(4px);
-            border: 1px solid rgba(83, 74, 183, 0.4);
-            border-radius: 28px;
-            margin-bottom: 2rem;
-            transition: all 0.25s;
-            overflow: hidden;
-        }
-        .quest-header {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1.2rem 1.5rem;
-            background: rgba(0,0,0,0.3);
-            border-bottom: 1px solid #534AB730;
-            cursor: pointer;
-        }
-        .quest-title h3 {
-            font-family: 'Press Start 2P', monospace;
-            font-size: 0.9rem;
-            color: #AFA9EC;
-        }
-        .quest-title p {
-            font-size: 0.7rem;
-            color: #7F77DD;
-            font-family: 'Share Tech Mono', monospace;
-        }
-        .quest-actions {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-        .xp-reward {
-            background: #1D9E7520;
-            border: 1px solid #1D9E75;
-            padding: 5px 12px;
-            border-radius: 40px;
-            font-size: 0.7rem;
-            font-family: 'Press Start 2P', monospace;
-            color: #1D9E75;
-        }
-        .claim-btn {
-            background: linear-gradient(135deg, #534AB7, #2a2366);
-            border: none;
-            font-family: 'Press Start 2P', monospace;
-            font-size: 0.6rem;
-            padding: 8px 18px;
-            border-radius: 40px;
-            color: white;
-            cursor: pointer;
-            transition: 0.2s;
-            box-shadow: 0 2px 6px black;
-        }
-        .claim-btn:active { transform: scale(0.96);}
-        .claim-btn.disabled {
-            opacity: 0.4;
-            filter: grayscale(0.3);
-            pointer-events: none;
-        }
-        .quest-content {
-            padding: 1.5rem;
-            transition: all 0.3s;
-        }
-        /* interactive elements (click for xp) */
-        .clickable-xp {
-            cursor: pointer;
-            transition: all 0.1s ease;
-            position: relative;
-        }
-        .clickable-xp:active {
-            transform: scale(0.98);
-        }
-        .glow-on-hover:hover {
-            border-color: #EF9F27 !important;
-            box-shadow: 0 0 8px #EF9F2770;
-        }
-        /* toast */
-        .toast-notify {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #0a0a2a;
-            border-left: 6px solid #7F77DD;
-            padding: 12px 24px;
-            font-family: 'Share Tech Mono', monospace;
-            font-size: 0.85rem;
-            z-index: 1000;
-            border-radius: 40px;
-            backdrop-filter: blur(12px);
-            color: #eef0ff;
-            pointer-events: none;
-            white-space: nowrap;
-            animation: fadeUp 2s forwards;
-        }
-        @keyframes fadeUp {
-            0% { opacity: 0; transform: translateX(-50%) translateY(20px);}
-            15% { opacity: 1; transform: translateX(-50%) translateY(0);}
-            85% { opacity: 1; transform: translateX(-50%) translateY(0);}
-            100% { opacity: 0; transform: translateX(-50%) translateY(-20px);}
-        }
-        .level-up {
-            position: fixed;
-            top: 30%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: radial-gradient(circle, #EF9F27, #b45116);
-            padding: 1rem 2rem;
-            border-radius: 40px;
-            font-family: 'Press Start 2P', monospace;
-            color: white;
-            text-align: center;
-            z-index: 2000;
-            animation: levelPop 1.2s forwards;
-            box-shadow: 0 0 40px gold;
-        }
-        @keyframes levelPop {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5);}
-            30% { opacity: 1; transform: translate(-50%, -50%) scale(1.1);}
-            70% { opacity: 1; transform: translate(-50%, -50%) scale(1);}
-            100% { opacity: 0; visibility: hidden;}
-        }
-        /* responsive grids */
-        .menu-grid, .proj-grid, .skill-grid, .cert-scroll, .rec-grid, .ach-grid {
-            display: grid;
-            gap: 12px;
-        }
-        .menu-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-        .proj-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-        .skill-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-        .ach-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-        .cert-scroll { display: flex; flex-wrap: wrap; gap: 8px; }
-        .rec-grid { gap: 16px; }
-        .pcard, .sk, .cert, .ach, .menu-item, .rec {
-            background: #0a0a1a;
-            border: 1px solid #534AB740;
-            border-radius: 16px;
-            padding: 12px;
-            transition: all 0.2s;
-        }
-        .terminal {
-            background: #01010c;
-            border-radius: 20px;
-            padding: 1rem;
-        }
-        .cbtn {
-            font-family: 'Press Start 2P', monospace;
-            font-size: 0.7rem;
-            padding: 12px 20px;
-            border-radius: 60px;
-            text-decoration: none;
-            display: inline-block;
-        }
-        @media (max-width: 700px) {
-            .quest-header { flex-direction: column; align-items: flex-start; gap: 12px; }
-            .rpg-hud { flex-direction: column; align-items: stretch; }
-            .claim-btn { padding: 6px 16px; font-size: 0.55rem; }
-        }
-        .badge-founder {
-            background: #E24B4A20;
-            border: 1px solid #E24B4A;
-            color: #ff8a7a;
-        }
-        button, .claim-btn, .clickable-xp { touch-action: manipulation; }
-        footer { text-align: center; padding: 2rem; font-size: 0.6rem; opacity: 0.6; font-family: monospace; }
-    </style>
-</head>
-<body>
-<canvas id="bg"></canvas>
-<div class="game-container" id="gameApp">
-    <!-- HUD -->
-    <div class="rpg-hud">
-        <div class="avatar-panel">
-            <div class="avatar-icon">👨‍💻</div>
-            <div class="hero-stats">
-                <h2>NISHANT.EXE</h2>
-                <p>Founder · Clean-Scripts ⚡</p>
-            </div>
-        </div>
-        <div class="xp-bar-container">
-            <div class="xp-text"><span>XP: <span id="currentXP">0</span></span><span>NEXT LVL: <span id="nextXPneed">500</span></span></div>
-            <div class="xp-track"><div class="xp-fill" id="xpFillBar" style="width:0%"></div></div>
-        </div>
-        <div class="level-badge" id="levelLabel">LV 1</div>
-        <div class="reputation" id="repScore">🎖️ 0 REP</div>
-    </div>
 
-    <!-- QUESTS (ZONES) will be injected via JS but to keep editable I'll write HTML structure and attach game logic -->
-    <div id="questsContainer"></div>
-    <footer>⚔️ Click ANY card, menu item, skill, achievement to earn extra REP ⚔️</footer>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --v:#7F77DD;--vl:#AFA9EC;--vd:#534AB7;--bg:#02020a;--bg2:#0a0a1a;--bg3:#0d0d1f;
+  --gold:#EF9F27;--teal:#1D9E75;--red:#E24B4A;
+}
+body{background:var(--bg);color:#eef0ff;font-family:'Share Tech Mono',monospace;overflow-x:hidden;min-height:100vh}
+canvas#bgc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+/* BOOT SCREEN */
+#boot{position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;transition:opacity 0.8s}
+#boot.gone{opacity:0;pointer-events:none}
+.boot-logo{font-family:'Press Start 2P',monospace;font-size:1.5rem;color:var(--v);text-shadow:0 0 20px var(--v);animation:pulse 1s infinite alternate}
+.boot-bar-wrap{width:240px;height:8px;background:#1a1a2e;border-radius:4px;overflow:hidden;border:1px solid var(--vd)}
+.boot-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--vd),var(--vl));transition:width 0.1s linear}
+.boot-msg{font-size:0.6rem;color:var(--vl);min-height:1em}
+@keyframes pulse{from{opacity:0.6}to{opacity:1}}
+
+/* WRAPPER */
+#app{position:relative;z-index:2;max-width:960px;margin:0 auto;padding:0 1rem 4rem;opacity:0;transition:opacity 0.8s}
+#app.visible{opacity:1}
+
+/* HUD */
+.hud{position:sticky;top:8px;z-index:100;background:rgba(4,4,18,0.92);border:1px solid rgba(123,104,238,0.5);border-radius:24px;padding:0.7rem 1rem;margin:0.8rem 0 1.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:10px;backdrop-filter:blur(16px)}
+.hud-ava{width:44px;height:44px;background:var(--vd);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid var(--vl);flex-shrink:0}
+.hud-info h2{font-family:'Press Start 2P',monospace;font-size:0.6rem;color:#e0e0ff;letter-spacing:1px}
+.hud-info p{font-size:0.55rem;color:var(--vl)}
+.hud-xp{flex:2;min-width:160px}
+.xp-row{display:flex;justify-content:space-between;font-size:0.6rem;margin-bottom:4px;color:var(--vl)}
+.xp-track{height:10px;background:#1f1f30;border-radius:20px;overflow:hidden;border:1px solid var(--vd);position:relative}
+.xp-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--vd),var(--vl));transition:width 0.4s ease;position:relative}
+.xp-fill::after{content:'';position:absolute;right:0;top:0;width:4px;height:100%;background:white;opacity:0.6;border-radius:2px}
+.hud-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.badge{font-family:'Press Start 2P',monospace;font-size:0.55rem;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.badge-lv{background:#1a1a2e;border:1px solid var(--v);color:var(--vl)}
+.badge-rep{background:#0a0a1a;border:1px solid var(--gold);color:var(--gold)}
+.badge-streak{background:#0a0a1a;border:1px solid var(--teal);color:var(--teal)}
+.badge-combo{background:#0a0a1a;border:1px solid var(--red);color:var(--red);transition:all 0.2s}
+
+/* XP FLOAT */
+.xpfloat{position:fixed;pointer-events:none;font-family:'Press Start 2P',monospace;font-size:0.65rem;color:var(--gold);z-index:9998;animation:floatUp 0.9s forwards;white-space:nowrap}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(1.3)}}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(10,10,40,0.95);border-left:4px solid var(--v);padding:10px 22px;font-size:0.75rem;z-index:9997;border-radius:40px;backdrop-filter:blur(12px);color:#eef0ff;pointer-events:none;animation:toastAnim 2.5s forwards;white-space:nowrap}
+@keyframes toastAnim{0%{opacity:0;transform:translateX(-50%) translateY(16px)}15%{opacity:1;transform:translateX(-50%) translateY(0)}85%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-12px)}}
+
+/* LEVEL UP */
+.lvlup{position:fixed;top:35%;left:50%;transform:translate(-50%,-50%);background:var(--gold);color:#000;padding:1.2rem 2.5rem;border-radius:40px;font-family:'Press Start 2P',monospace;font-size:1rem;z-index:9996;animation:lvlPop 1.5s forwards;text-align:center;box-shadow:0 0 40px var(--gold)}
+@keyframes lvlPop{0%{opacity:0;transform:translate(-50%,-50%) scale(0.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(0.8)}}
+
+/* COMBO */
+#comboBanner{position:fixed;top:80px;right:16px;background:rgba(226,75,74,0.15);border:1px solid var(--red);border-radius:16px;padding:6px 14px;font-family:'Press Start 2P',monospace;font-size:0.6rem;color:var(--red);z-index:500;transition:all 0.3s;opacity:0;transform:scale(0.8)}
+#comboBanner.active{opacity:1;transform:scale(1)}
+
+/* QUEST ZONES */
+.qzone{background:rgba(10,10,26,0.8);border:1px solid rgba(83,74,183,0.35);border-radius:24px;margin-bottom:1.2rem;overflow:hidden;transition:border-color 0.3s}
+.qzone.active{border-color:var(--vl)}
+.qzone.done{border-color:var(--teal)}
+.qheader{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:1rem 1.2rem;background:rgba(0,0,0,0.35);cursor:pointer;gap:8px;transition:background 0.2s}
+.qheader:hover{background:rgba(83,74,183,0.1)}
+.qtitle h3{font-family:'Press Start 2P',monospace;font-size:0.75rem;color:var(--vl)}
+.qtitle p{font-size:0.6rem;color:var(--v);margin-top:3px}
+.qright{display:flex;align-items:center;gap:8px}
+.qxp{background:rgba(29,158,117,0.15);border:1px solid var(--teal);padding:3px 10px;border-radius:30px;font-size:0.6rem;font-family:'Press Start 2P',monospace;color:var(--teal)}
+.cbtn{background:linear-gradient(135deg,var(--vd),#2a2366);border:none;font-family:'Press Start 2P',monospace;font-size:0.55rem;padding:7px 14px;border-radius:30px;color:white;cursor:pointer;transition:all 0.2s}
+.cbtn:hover{transform:scale(1.05);box-shadow:0 0 10px var(--vd)}
+.cbtn:active{transform:scale(0.95)}
+.cbtn.done{background:rgba(29,158,117,0.2);color:var(--teal);border:1px solid var(--teal);pointer-events:none}
+.qbody{max-height:0;overflow:hidden;transition:max-height 0.5s ease}
+.qbody.open{max-height:2000px}
+.qinner{padding:1rem 1.2rem}
+.toggle-chevron{font-size:0.8rem;color:var(--vl);transition:transform 0.3s;display:inline-block}
+.qzone.open .toggle-chevron{transform:rotate(180deg)}
+
+/* CARDS */
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.card{background:#060612;border:1px solid rgba(83,74,183,0.3);border-radius:14px;padding:10px;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden;user-select:none}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(127,119,221,0.05),transparent);opacity:0;transition:opacity 0.2s}
+.card:hover{border-color:var(--vl);transform:translateY(-2px)}
+.card:hover::before{opacity:1}
+.card:active{transform:scale(0.97)}
+.card.clicked{border-color:var(--gold) !important;background:rgba(239,159,39,0.08)}
+.card h4{font-size:0.7rem;color:var(--vl);margin-bottom:4px}
+.card p{font-size:0.6rem;color:#888;line-height:1.5}
+.card .ripple{position:absolute;border-radius:50%;background:rgba(239,159,39,0.3);animation:rippleOut 0.6s forwards;pointer-events:none}
+@keyframes rippleOut{0%{width:0;height:0;opacity:1}100%{width:200px;height:200px;margin:-100px;opacity:0}}
+
+/* SKILL BARS */
+.skill-item{margin-bottom:8px}
+.skill-head{display:flex;justify-content:space-between;font-size:0.62rem;margin-bottom:4px;color:var(--vl)}
+.skill-bar{height:8px;background:#1f1f30;border-radius:8px;overflow:hidden}
+.skill-fill{height:100%;border-radius:8px;width:0%;transition:width 1.2s ease;background:linear-gradient(90deg,var(--vd),var(--vl))}
+
+/* CERT TAGS */
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:#0d0d1f;border:1px solid rgba(83,74,183,0.4);border-radius:30px;padding:5px 12px;font-size:0.6rem;cursor:pointer;transition:all 0.15s}
+.tag:hover{border-color:var(--vl);color:var(--vl)}
+.tag.clicked{border-color:var(--gold);color:var(--gold);background:rgba(239,159,39,0.08)}
+
+/* RECS */
+.rec{background:#060612;border:1px solid rgba(83,74,183,0.3);border-radius:14px;padding:12px;margin-bottom:8px}
+.rec strong{color:var(--vl);font-size:0.65rem}
+.rec p{font-size:0.62rem;color:#aaa;margin-top:4px;line-height:1.6;font-style:italic}
+
+/* ACHIEVEMENT */
+.ach-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#060612;border:1px solid rgba(83,74,183,0.3);border-radius:12px;cursor:pointer;transition:all 0.15s}
+.ach-item:hover{border-color:var(--gold)}
+.ach-item.clicked{border-color:var(--gold);background:rgba(239,159,39,0.08)}
+.ach-icon{font-size:1.1rem;flex-shrink:0}
+.ach-text{font-size:0.58rem;color:var(--vl);line-height:1.4}
+
+/* FINAL */
+.terminal-box{background:#01010c;border:1px solid rgba(83,74,183,0.4);border-radius:16px;padding:1rem;margin:12px 0;font-size:0.68rem;line-height:1.8}
+.terminal-box .line{display:flex;gap:8px;align-items:center}
+.terminal-box .prompt{color:var(--teal)}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ctabtn{font-family:'Press Start 2P',monospace;font-size:0.55rem;padding:10px 16px;border-radius:40px;text-decoration:none;display:inline-block;transition:all 0.2s;border:1px solid var(--vl);color:var(--vl)}
+.ctabtn:hover{transform:scale(1.05);border-color:var(--gold);color:var(--gold)}
+.ctabtn.primary{background:var(--vd);border-color:var(--vd);color:white}
+.secret-btn{cursor:pointer;background:#1a1a2e;border:1px dashed var(--gold);border-radius:30px;padding:5px 14px;display:inline-block;font-size:0.65rem;color:var(--gold);transition:all 0.2s;margin-top:8px}
+.secret-btn:hover{background:rgba(239,159,39,0.15);box-shadow:0 0 14px rgba(239,159,39,0.3)}
+.secret-btn.used{border-style:solid;opacity:0.5;pointer-events:none}
+
+/* BONUS EVENTS */
+.event-banner{background:rgba(83,74,183,0.12);border:1px solid var(--v);border-radius:14px;padding:8px 14px;font-size:0.62rem;color:var(--vl);margin-bottom:10px;text-align:center;animation:glowPulse 2s infinite alternate}
+@keyframes glowPulse{from{box-shadow:0 0 4px rgba(127,119,221,0.2)}to{box-shadow:0 0 12px rgba(127,119,221,0.5)}}
+
+/* STATS */
+.stat-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.stat{background:#060612;border:1px solid rgba(83,74,183,0.3);border-radius:12px;padding:8px 14px;text-align:center;flex:1;min-width:80px}
+.stat .num{font-family:'Press Start 2P',monospace;font-size:0.9rem;color:var(--vl)}
+.stat .lbl{font-size:0.5rem;color:#666;margin-top:3px}
+
+/* PROGRESS RING */
+.ring-wrap{display:flex;align-items:center;gap:12px;margin:8px 0}
+svg.ring{transform:rotate(-90deg)}
+.ring-lbl{font-size:0.6rem;color:var(--vl)}
+
+@media(max-width:600px){
+  .hud{flex-direction:column;align-items:stretch}
+  .boot-logo{font-size:1rem}
+}
+</style>
+
+<canvas id="bgc"></canvas>
+<div id="boot">
+  <div class="boot-logo">CLEAN-SCRIPTS</div>
+  <div style="font-size:0.55rem;color:var(--vl);font-family:monospace">NISHANT.EXE v2.0</div>
+  <div class="boot-bar-wrap"><div class="boot-bar" id="bootBar"></div></div>
+  <div class="boot-msg" id="bootMsg">Initializing...</div>
+</div>
+
+<div id="app">
+<h2 class="sr-only">Nishant Jaiswal — Clean-Scripts interactive RPG portfolio</h2>
+<div id="comboBanner">COMBO x<span id="comboNum">0</span></div>
+
+<div class="hud">
+  <div class="hud-ava">&#x1F468;&#x200D;&#x1F4BB;</div>
+  <div class="hud-info"><h2>NISHANT.EXE</h2><p>Founder · Clean-Scripts</p></div>
+  <div class="hud-xp">
+    <div class="xp-row"><span>XP <span id="xpCur">0</span></span><span>LVL UP @ <span id="xpNxt">500</span></span></div>
+    <div class="xp-track"><div class="xp-fill" id="xpBar"></div></div>
+  </div>
+  <div class="hud-badges">
+    <span class="badge badge-lv" id="lvBadge">LV 1</span>
+    <span class="badge badge-rep" id="repBadge">0 REP</span>
+    <span class="badge badge-streak" id="streakBadge">0 STREAK</span>
+    <span class="badge badge-combo" id="comboBadge">x1 COMBO</span>
+  </div>
+</div>
+
+<div id="questsWrap"></div>
+<div style="text-align:center;font-size:0.55rem;opacity:0.5;padding:1rem">Click cards, skills, certs, achievements for bonus XP!</div>
 </div>
 
 <script>
-    // ------------------------- GAME STATE -------------------------
-    let totalXP = 0;
-    let reputationPoints = 0;   // bonus points from clicks
-    let currentLevel = 1;
-    let xpForNext = 500;
+const canvas=document.getElementById('bgc');const ctx=canvas.getContext('2d');
+function rsz(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}rsz();
+window.addEventListener('resize',rsz);
+const stars=Array.from({length:200},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.5+0.2,o:Math.random(),d:Math.random()>0.5?0.003:-0.003,twinkle:Math.random()>0.7}));
+function drawBg(){ctx.clearRect(0,0,canvas.width,canvas.height);stars.forEach(s=>{s.o+=s.d;if(s.o>1||s.o<0.05)s.d*=-1;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(175,169,236,${s.o*0.5})`;ctx.fill()});requestAnimationFrame(drawBg)}
+drawBg();
 
-    // track completed quests
-    let completedQuests = new Set();
-    // track clickable micro-items (to prevent spam)
-    let clickedMicro = new Set(); // key = "type_id"
+let xp=0,rep=0,lv=1,xpNext=500,streak=0,combo=1,lastClickTime=0,comboTimer=null;
+let doneQuests=new Set(),clickedItems=new Set();
 
-    // quests definition
-    const questsData = [
-        { id: "origin", title: "⚔️ ORIGIN STORY", desc: "BTech · CDGI · Coder since 2017", xp: 70, contentId: "originContent" },
-        { id: "easygo", title: "🛵 EASYGO · FOUNDER", desc: "MSME + FSSAI + Real Food Business", xp: 120, contentId: "easygoContent" },
-        { id: "projects", title: "📦 QUEST LOG · PROJECTS", desc: "Enterprise + Client Work", xp: 100, contentId: "projectsContent" },
-        { id: "skills", title: "🧠 SKILL TREE", desc: "HTML, JS, IoT, Python, Business", xp: 80, contentId: "skillsContent" },
-        { id: "certs", title: "🏅 16 CERTIFICATIONS", desc: "CyberSecurity, IoT, Python", xp: 60, contentId: "certsContent" },
-        { id: "recs", title: "💬 LEGENDARY RECOMMENDATIONS", desc: "Colleagues & Mentors", xp: 80, contentId: "recsContent" },
-        { id: "achievements", title: "🏆 ACHIEVEMENTS", desc: "Gold Olympiad · Star Performer · 577 commits", xp: 70, contentId: "achievementsContent" },
-        { id: "final", title: "🚀 FINAL BOSS · CONTACT", desc: "Hire / Collab / Demo", xp: 50, contentId: "finalContent" }
-    ];
+const quests=[
+  {id:'origin',title:'ORIGIN STORY',icon:'',desc:'BTech · CDGI · Coder since 2017',xp:70},
+  {id:'easygo',title:'EASYGO FOUNDER',icon:'',desc:'Real food biz — MSME+FSSAI+GST',xp:120},
+  {id:'projects',title:'QUEST LOG',icon:'',desc:'Enterprise + Client Projects',xp:100},
+  {id:'skills',title:'SKILL TREE',icon:'',desc:'HTML, JS, IoT, Python, Business',xp:80},
+  {id:'certs',title:'16 CERTIFICATIONS',icon:'',desc:'CyberSec · IoT · Python',xp:60},
+  {id:'recs',title:'RECOMMENDATIONS',icon:'',desc:'From Colleagues & Mentors',xp:80},
+  {id:'achievements',title:'ACHIEVEMENTS',icon:'',desc:'Gold Olympiad · 577 commits',xp:70},
+  {id:'contact',title:'FINAL BOSS',icon:'',desc:'Hire / Collab / Demo',xp:50}
+];
 
-    // rich content per zone (preserving all original details)
-    const contentHTML = {
-        originContent: `<div style="font-family:'Share Tech Mono',monospace; line-height:1.8; font-size:0.85rem">
-            <span style="color:#7F77DD">▸</span> BTech Computer Engineering · CDGI Indore · Grade A<br>
-            <span style="color:#7F77DD">▸</span> Started coding in 2017 with WordPress. Never stopped.<br>
-            <span style="color:#7F77DD">▸</span> IoT, Cybersecurity, Python — 16 certifications earned<br>
-            <span style="color:#7F77DD">▸</span> Teleperformance → TaskUs — <span style="color:#AFA9EC">Star Performer award</span><br>
-            <span style="color:#7F77DD">▸</span> Built Easygo — app + actual food business (MSME+FSSAI+GST)<br>
-            <span style="color:#7F77DD">▸</span> Reborn as Clean-Scripts — 577+ commits in 2026<br>
-            <span style="color:#1D9E75">// still coding at 1am. always.</span>
-        </div>`,
-        easygoContent: `<div>
-            <div class="founder-hero" style="background:linear-gradient(145deg,#1a0505,#0a0a1a); border:1px solid #E24B4A50; border-radius:24px; padding:1rem; margin-bottom:1rem">
-                <div style="display:flex; gap:10px; align-items:center"><span style="font-size:32px">🛵</span><div><strong style="color:#E24B4A;font-family:'Press Start 2P',monospace">EASY GO FOOD</strong><div>Indore · 24x7 · Est.2024</div></div></div>
-                <div style="display:flex; flex-wrap:wrap; gap:8px; margin:12px 0"><span class="badge-founder" style="padding:4px 10px; border-radius:40px">✓ MSME REGISTERED</span><span class="badge-founder">✓ FSSAI CERTIFIED</span><span class="badge-founder">✓ GST REGISTERED</span></div>
-                <div style="font-size:0.8rem">Not just an app — a real registered food business. Built platform, brand, government registrations, daily operations.</div>
-            </div>
-            <div class="menu-grid" id="easygoMenuGrid">
-                <!-- menu items (clickable) -->
-                <div class="menu-item clickable-xp" data-micro="menu_momos_steam" data-xp="3">🍜 Veg Momos (Steam) · ₹59</div>
-                <div class="menu-item clickable-xp" data-micro="menu_cheese_corn" data-xp="3">🧀 Cheese Corn Momos · ₹99</div>
-                <div class="menu-item clickable-xp" data-micro="menu_paneer" data-xp="3">🥟 Paneer Momos · ₹79</div>
-                <div class="menu-item clickable-xp" data-micro="menu_fries" data-xp="3">🍟 French Fries · ₹69</div>
-                <div class="menu-item clickable-xp" data-micro="menu_samosa" data-xp="3">🥠 Mini Samosas (5pcs) · ₹69</div>
-                <div class="menu-item clickable-xp" data-micro="menu_special" data-xp="3">🔥 Special Veg Momos · ₹79</div>
-            </div>
-            <div style="margin-top:12px; font-size:0.7rem; color:#7F77DD">// Complete digital ordering system for Easygo App</div>
-        </div>`,
-        projectsContent: `<div class="proj-grid" id="projGrid">
-            <div class="pcard clickable-xp" data-micro="proj_easygo" data-xp="5">📱 <strong>EASYGO PLATFORM</strong> - 10+ module food ordering (own business)</div>
-            <div class="pcard clickable-xp" data-micro="proj_vilas" data-xp="5">🏰 <strong>VILAS PALACE</strong> - Hotel & banquet website (real client)</div>
-            <div class="pcard clickable-xp" data-micro="proj_subhi" data-xp="5">✈️ <strong>SUBHI TRAVELS</strong> - Travel agency website (client)</div>
-            <div class="pcard clickable-xp" data-micro="proj_magnets" data-xp="5">🧲 <strong>MAGNETS BY SHALINI</strong> - e-commerce product pages</div>
-            <div class="pcard clickable-xp" data-micro="proj_hotwax" data-xp="5">⚡ <strong>HOTWAX COMMERCE</strong> - Ionic enterprise app contribution</div>
-            <div class="pcard clickable-xp" data-micro="proj_adminfinder" data-xp="5">🔒 <strong>ADMIN PANEL FINDER</strong> - Python cybersecurity tool</div>
-        </div>`,
-        skillsContent: `<div class="skill-grid" id="skillGrid">
-            ${["HTML/CSS (99%)","JavaScript (80%)","Ionic/Mobile (75%)","IoT/RPi (70%)","Cybersecurity (65%)","Python (70%)","Git/GitHub (90%)","UX/UI (72%)","Customer Support (95%)","Business/Ops (80%)","Content Writing (75%)","Teaching (80%)"].map(s => `<div class="sk clickable-xp" data-micro="skill_${s.replace(/\W/g,'')}" data-xp="2">${s}</div>`).join('')}
-        </div>`,
-        certsContent: `<div class="cert-scroll" id="certGrid">
-            ${["HackerRank · Python Basics","HotWax Systems · Git Workshop","HotWax Systems · Open Source","SmartKnower · Cyber Security","CHARUSAT · Cyber Forensics","OWASP · BASH","IIT BHU · E-Summit","Skyfi Labs · IoT Raspberry Pi","Skyfi Labs · Smart Building IoT","Skyfi Labs · Street Lighting IoT","Internshala · Python","i3indya · IoT Challenge 2020","What After College · Ethical Hacking","i3indya · IoT 2019","GTT · Life Skills","TopTrove · Team Lead Manager"].map(c => `<div class="cert clickable-xp" data-micro="cert_${c.replace(/\s/g,'')}" data-xp="2">📜 ${c}</div>`).join('')}
-        </div>`,
-        recsContent: `<div class="rec-grid">
-            <div class="rec"><strong>Tisha · Senior Data Analyst</strong><br>"Nishant handles pressure with remarkable work ethic."</div>
-            <div class="rec"><strong>Saksham Jain · Founder, Peershala</strong><br>"No better colleague than Nishant. Dedicated and valuable."</div>
-            <div class="rec"><strong>Anshul Grover · Mentor</strong><br>"Excellent managerial skills. Valuable asset to any company."</div>
-        </div>`,
-        achievementsContent: `<div class="ach-grid" id="achGrid">
-            ${["🏅 IQ OLYMPIAD GOLD","⭐ STAR PERFORMER (Teleperformance)","🏢 ENTERPRISE DEV (HotWax)","🚀 REAL FOUNDER MSME","🔥 577 STREAK 2026","👥 5K COMMUNITY","🎓 16 CERTS","🌙 1AM CODER"].map(a => `<div class="ach clickable-xp" data-micro="ach_${a.replace(/\W/g,'')}" data-xp="5">${a}</div>`).join('')}
-        </div>`,
-        finalContent: `<div style="text-align:center"><div class="final-title" style="font-family:'Press Start 2P'; font-size:1rem">START A NEW QUEST</div><p>3 slots open · Indore/Remote · Demo FREE</p>
-        <div class="terminal" style="background:#080810; border-radius:20px; margin:1rem 0; padding:1rem">
-            📞 +91 76518 37322 &nbsp;| &nbsp;💼 linkedin.com/in/nishucoder<br>
-            🐙 github.com/Clean-Scripts &nbsp;| &nbsp;📸 @nishucoder<br>
-            <span class="clickable-xp" data-micro="secret_clean" data-xp="50" style="display:inline-block; background:#1a1a2e; padding:4px 12px; border-radius:40px; margin-top:8px">✨ SECRET BONUS: Click here +50 XP ✨</span>
-        </div>
-        <div class="cta-row" style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap">
-            <a href="https://wa.me/917651837322" class="cbtn cbtn-p" style="background:#534AB7; padding:8px 20px">💬 WHATSAPP</a>
-            <a href="https://github.com/Clean-Scripts" class="cbtn cbtn-s" style="border:1px solid #7F77DD">⚔ GITHUB</a>
-            <a href="https://linkedin.com/in/nishucoder" class="cbtn cbtn-s" style="border:1px solid #7F77DD">🔗 LINKEDIN</a>
-        </div>
-        </div>`
-    };
+function showFloat(txt,x,y){const el=document.createElement('div');el.className='xpfloat';el.textContent=txt;el.style.left=x+'px';el.style.top=y+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),900)}
+function showToast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),2500)}
+function showLvl(n){const el=document.createElement('div');el.className='lvlup';el.innerHTML='LEVEL UP!<br>LV '+n+' REACHED';document.body.appendChild(el);setTimeout(()=>el.remove(),1500)}
+function ripple(el,e){const rect=el.getBoundingClientRect();const r=document.createElement('div');r.className='ripple';r.style.left=(e.clientX-rect.left-100)+'px';r.style.top=(e.clientY-rect.top-100)+'px';el.appendChild(r);setTimeout(()=>r.remove(),600)}
 
-    // Helper functions
-    function showToast(msg, isBonus = false) {
-        const toast = document.createElement('div');
-        toast.className = 'toast-notify';
-        toast.innerHTML = isBonus ? `✨ +${msg} ✨` : msg;
-        document.body.appendChild(toast);
-        setTimeout(() => toast.remove(), 2000);
-    }
+function updateHUD(){
+  document.getElementById('xpCur').textContent=xp;
+  document.getElementById('xpNxt').textContent=xpNext;
+  const pct=Math.min(100,(xp/xpNext)*100);
+  document.getElementById('xpBar').style.width=pct+'%';
+  document.getElementById('lvBadge').textContent='LV '+lv;
+  document.getElementById('repBadge').textContent=rep+' REP';
+  document.getElementById('streakBadge').textContent=streak+' STREAK';
+  document.getElementById('comboBadge').textContent='x'+combo+' COMBO';
+  while(xp>=xpNext){xp-=xpNext;lv++;xpNext=Math.floor(500+(lv-1)*130);showLvl(lv);updateHUD()}
+}
 
-    function showLevelUp(level) {
-        const div = document.createElement('div');
-        div.className = 'level-up';
-        div.innerHTML = `⚡ LEVEL UP!<br>你现在 ${level} ⚡`;
-        document.body.appendChild(div);
-        setTimeout(() => div.remove(), 1200);
-    }
+function addXP(amount,e,src='click'){
+  const actual=Math.floor(amount*combo);
+  xp+=actual;rep+=Math.floor(actual/3);
+  if(src==='click'){
+    streak++;
+    const now=Date.now();
+    if(now-lastClickTime<2000){combo=Math.min(combo+0.5,5);clearTimeout(comboTimer)}
+    else combo=1;
+    lastClickTime=now;
+    comboTimer=setTimeout(()=>{combo=1;streak=0;document.getElementById('comboBanner').classList.remove('active');updateHUD()},3000);
+    if(combo>=2){document.getElementById('comboBanner').classList.add('active');document.getElementById('comboNum').textContent=combo}
+    if(e){showFloat('+'+actual+' XP',e.clientX-20,e.clientY-10)}
+  }
+  updateHUD();
+}
 
-    function updateUI() {
-        document.getElementById('currentXP').innerText = totalXP;
-        const need = xpForNext;
-        document.getElementById('nextXPneed').innerText = need;
-        let percent = (totalXP / xpForNext) * 100;
-        if (percent > 100) percent = 100;
-        document.getElementById('xpFillBar').style.width = `${percent}%`;
-        document.getElementById('levelLabel').innerHTML = `LV ${currentLevel}`;
-        document.getElementById('repScore').innerHTML = `🎖️ ${reputationPoints} REP`;
-        // check level up loop
-        while (totalXP >= xpForNext && xpForNext > 0) {
-            totalXP -= xpForNext;
-            currentLevel++;
-            xpForNext = Math.floor(500 + (currentLevel-1)*120);
-            showLevelUp(currentLevel);
-            updateUI();
-        }
-    }
+function claimQuest(id,xpVal){
+  if(doneQuests.has(id))return;
+  doneQuests.add(id);
+  addXP(xpVal,null,'quest');
+  const btn=document.querySelector('[data-claim="'+id+'"]');
+  if(btn){btn.textContent='COMPLETED';btn.classList.add('done')}
+  const zone=document.querySelector('[data-zone="'+id+'"]');
+  if(zone){zone.classList.add('done')}
+  showToast('Quest complete! +'+xpVal+' XP');
+}
 
-    function addXP(amount, source = "quest") {
-        totalXP += amount;
-        if(source === "click") reputationPoints += Math.floor(amount/2);
-        else reputationPoints += Math.floor(amount/5);
-        updateUI();
-        showToast(`+${amount} XP ${source === "click" ? "(click bonus)" : ""}`, true);
-        // optional animation
-    }
+function microClick(key,xpVal,e,el){
+  if(clickedItems.has(key)){showToast('Already claimed!');return}
+  clickedItems.add(key);
+  el.classList.add('clicked');
+  ripple(el,e);
+  addXP(xpVal,e,'click');
+}
 
-    function claimQuest(questId, xpVal) {
-        if (completedQuests.has(questId)) return false;
-        completedQuests.add(questId);
-        addXP(xpVal, "quest");
-        const btn = document.querySelector(`.claim-btn[data-quest="${questId}"]`);
-        if (btn) {
-            btn.innerText = "✓ COMPLETED";
-            btn.classList.add("disabled");
-            btn.disabled = true;
-        }
-        showToast(`🏆 Quest complete! +${xpVal} XP`, false);
-        return true;
-    }
+function buildSkillBar(name,pct,color='var(--vl)'){
+  return`<div class="skill-item clickable" data-micro="sk_${name.replace(/\W/g,'')}" data-xp="3">
+    <div class="skill-head"><span>${name}</span><span>${pct}%</span></div>
+    <div class="skill-bar"><div class="skill-fill" data-pct="${pct}" style="background:linear-gradient(90deg,var(--vd),${color})"></div></div>
+  </div>`
+}
 
-    function handleMicroClick(event) {
-        const target = event.currentTarget;
-        const key = target.getAttribute('data-micro');
-        if (!key) return;
-        if (clickedMicro.has(key)) {
-            showToast("Already claimed!", false);
-            return;
-        }
-        const xpVal = parseInt(target.getAttribute('data-xp')) || 2;
-        clickedMicro.add(key);
-        addXP(xpVal, "click");
-        // visual feedback
-        target.style.transform = "scale(0.96)";
-        setTimeout(() => { if(target) target.style.transform = ""; }, 150);
-        // glow effect
-        target.style.transition = "0.1s";
-        target.style.borderColor = "#EF9F27";
-        setTimeout(() => { if(target) target.style.borderColor = ""; }, 300);
-    }
+function buildRing(pct,label,color){
+  const r=28,c=2*Math.PI*r,fill=(pct/100)*c;
+  return`<div class="ring-wrap">
+    <svg class="ring" width="70" height="70" viewBox="0 0 70 70">
+      <circle cx="35" cy="35" r="${r}" fill="none" stroke="#1f1f30" stroke-width="6"/>
+      <circle cx="35" cy="35" r="${r}" fill="none" stroke="${color}" stroke-width="6" stroke-dasharray="${fill} ${c}" stroke-linecap="round"/>
+    </svg>
+    <div class="ring-lbl">${label}<br><span style="font-size:0.8rem;color:${color};font-family:'Press Start 2P',monospace">${pct}%</span></div>
+  </div>`
+}
 
-    function attachMicroClicks() {
-        document.querySelectorAll('.clickable-xp').forEach(el => {
-            // prevent duplicate listeners
-            if (el.getAttribute('data-listener')) return;
-            el.setAttribute('data-listener', 'true');
-            el.addEventListener('click', handleMicroClick);
-            el.style.cursor = 'pointer';
-        });
-    }
+const contents={
+  origin:`<div class="event-banner">Starter quest — click the cards below for bonus XP!</div>
+    <div class="stat-row">
+      <div class="stat"><div class="num">2017</div><div class="lbl">Started Coding</div></div>
+      <div class="stat"><div class="num">16</div><div class="lbl">Certifications</div></div>
+      <div class="stat"><div class="num">577+</div><div class="lbl">2026 Commits</div></div>
+      <div class="stat"><div class="num">5K</div><div class="lbl">Community</div></div>
+    </div>
+    <div class="grid2">
+      ${[['BTech CSE · CDGI Indore','Grade A — Computer Engineering'],['Coding since 2017','Started with WordPress. Never stopped.'],['IoT + CyberSec','16 certs. Raspberry Pi builds.'],['Teleperformance → TaskUs','Star Performer award winner'],['Built EASYGO','Real MSME+FSSAI+GST biz'],['577+ Commits 2026','Still coding at 1am']].map(([h,p],i)=>`<div class="card clickable" data-micro="origin_${i}" data-xp="4"><h4>${h}</h4><p>${p}</p></div>`).join('')}
+    </div>`,
+  easygo:`<div style="background:rgba(226,75,74,0.07);border:1px solid rgba(226,75,74,0.3);border-radius:20px;padding:1rem;margin-bottom:12px">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+        <span style="font-size:2rem">&#x1F6F5;</span>
+        <div><div style="font-family:'Press Start 2P',monospace;color:var(--red);font-size:0.7rem">EASY GO FOOD</div><div style="font-size:0.58rem;color:#aaa">Indore · 24x7 · Est. 2024</div></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${['MSME REGISTERED','FSSAI CERTIFIED','GST REGISTERED'].map(b=>`<span style="background:rgba(226,75,74,0.15);border:1px solid var(--red);border-radius:30px;padding:3px 10px;font-size:0.55rem;color:#ff8a7a">${b}</span>`).join('')}
+      </div>
+    </div>
+    <div style="font-size:0.62rem;color:#aaa;margin-bottom:10px">Not just an app — a real registered food business. Built platform, brand, govt registrations, daily operations.</div>
+    <div class="grid3">
+      ${[['Veg Momos Steam','59'],['Cheese Corn Momos','99'],['Paneer Momos','79'],['French Fries','69'],['Mini Samosas 5pcs','69'],['Special Veg Momos','79']].map(([n,p],i)=>`<div class="card clickable" data-micro="menu_${i}" data-xp="3"><h4>${n}</h4><p>&#x20B9;${p}</p></div>`).join('')}
+    </div>`,
+  projects:`<div class="grid2">
+    ${[['EASYGO PLATFORM','10+ module food ordering system','5'],['VILAS PALACE','Hotel & banquet website — real client','5'],['SUBHI TRAVELS','Travel agency website — client project','5'],['MAGNETS BY SHALINI','E-commerce product pages','5'],['HOTWAX COMMERCE','Ionic enterprise app contribution','5'],['ADMIN PANEL FINDER','Python cybersecurity tool','5']].map(([h,p,x],i)=>`<div class="card clickable" data-micro="proj_${i}" data-xp="${x}"><h4>${h}</h4><p>${p}</p></div>`).join('')}
+  </div>`,
+  skills:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+    <div>
+      ${buildSkillBar('HTML/CSS',99,'#AFA9EC')}
+      ${buildSkillBar('Git/GitHub',90,'#AFA9EC')}
+      ${buildSkillBar('JavaScript',80,'#7F77DD')}
+      ${buildSkillBar('Customer Support',95,'#1D9E75')}
+      ${buildSkillBar('Business Ops',80,'#EF9F27')}
+    </div>
+    <div>
+      ${buildSkillBar('Ionic/Mobile',75,'#7F77DD')}
+      ${buildSkillBar('Python',70,'#7F77DD')}
+      ${buildSkillBar('IoT/RPi',70,'#534AB7')}
+      ${buildSkillBar('Cybersecurity',65,'#534AB7')}
+      ${buildSkillBar('Teaching',80,'#1D9E75')}
+    </div>
+  </div>
+  <div style="font-size:0.58rem;color:var(--v);margin-top:6px">Click any skill bar for bonus XP</div>`,
+  certs:`<div class="tags">
+    ${['HackerRank · Python Basics','HotWax Systems · Git Workshop','HotWax Systems · Open Source','SmartKnower · Cyber Security','CHARUSAT · Cyber Forensics','OWASP · BASH','IIT BHU · E-Summit','Skyfi Labs · IoT Raspberry Pi','Skyfi Labs · Smart Building IoT','Skyfi Labs · Street Lighting IoT','Internshala · Python','i3indya · IoT Challenge 2020','What After College · Ethical Hacking','i3indya · IoT 2019','GTT · Life Skills','TopTrove · Team Lead Manager'].map((c,i)=>`<div class="tag clickable" data-micro="cert_${i}" data-xp="2">${c}</div>`).join('')}
+  </div>`,
+  recs:`<div>
+    ${[['Tisha · Senior Data Analyst','Nishant handles pressure with remarkable work ethic and consistency.'],['Saksham Jain · Founder, Peershala','No better colleague than Nishant. Dedicated and genuinely valuable.'],['Anshul Grover · Mentor','Excellent managerial skills. A valuable asset to any company.']].map(([n,q])=>`<div class="rec"><strong>${n}</strong><p>"${q}"</p></div>`).join('')}
+  </div>`,
+  achievements:`<div>
+    ${[['IQ OLYMPIAD GOLD','National-level intelligence competition winner'],['STAR PERFORMER','Teleperformance recognition award'],['ENTERPRISE DEV','HotWax Commerce contribution'],['REAL FOUNDER MSME','Built actual registered food business'],['577 STREAK 2026','Consistent commits all year'],['5K COMMUNITY','Built online community'],['16 CERTIFICATIONS','Across Cyber, IoT, Python'],['1AM CODER','Always shipping']].map(([a,d],i)=>`<div class="ach-item clickable" data-micro="ach_${i}" data-xp="5"><div class="ach-icon">&#x2B50;</div><div class="ach-text"><strong style="color:var(--gold)">${a}</strong><br>${d}</div></div>`).join('')}
+  </div>`,
+  contact:`<div style="text-align:center;margin-bottom:12px;font-family:'Press Start 2P',monospace;font-size:0.9rem;color:var(--vl)">START A NEW QUEST</div>
+  <p style="text-align:center;font-size:0.65rem;color:#888;margin-bottom:12px">3 slots open · Indore / Remote · Demo FREE</p>
+  <div class="terminal-box">
+    <div class="line"><span class="prompt">$</span><span>+91 76518 37322</span></div>
+    <div class="line"><span class="prompt">$</span><span>linkedin.com/in/nishucoder</span></div>
+    <div class="line"><span class="prompt">$</span><span>github.com/Clean-Scripts</span></div>
+    <div class="line"><span class="prompt">$</span><span>@nishucoder</span></div>
+  </div>
+  <div style="text-align:center">
+    <div class="secret-btn clickable" data-micro="secret_bonus" data-xp="50" id="secretBtn">SECRET BONUS — Click for +50 XP</div>
+  </div>
+  <div class="cta-row" style="margin-top:14px">
+    <a href="https://wa.me/917651837322" class="ctabtn primary">WhatsApp</a>
+    <a href="https://github.com/Clean-Scripts" class="ctabtn">GitHub</a>
+    <a href="https://linkedin.com/in/nishucoder" class="ctabtn">LinkedIn</a>
+  </div>`
+};
 
-    function renderGame() {
-        const container = document.getElementById('questsContainer');
-        container.innerHTML = '';
-        questsData.forEach(quest => {
-            const zone = document.createElement('div');
-            zone.className = 'quest-zone';
-            zone.innerHTML = `
-                <div class="quest-header">
-                    <div class="quest-title"><h3>${quest.title}</h3><p>${quest.desc}</p></div>
-                    <div class="quest-actions">
-                        <div class="xp-reward">🎁 ${quest.xp} XP</div>
-                        <button class="claim-btn" data-quest="${quest.id}">${completedQuests.has(quest.id) ? '✓ COMPLETED' : '⚔️ CLAIM QUEST'}</button>
-                    </div>
-                </div>
-                <div class="quest-content" id="content-${quest.id}">
-                    ${contentHTML[quest.contentId]}
-                </div>
-            `;
-            container.appendChild(zone);
-        });
-        // attach claim listeners
-        document.querySelectorAll('.claim-btn').forEach(btn => {
-            const qid = btn.getAttribute('data-quest');
-            const questObj = questsData.find(q => q.id === qid);
-            if(completedQuests.has(qid)) {
-                btn.innerText = "✓ COMPLETED";
-                btn.classList.add("disabled");
-                btn.disabled = true;
-            }
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if(completedQuests.has(qid)) return;
-                claimQuest(qid, questObj.xp);
-            });
-        });
-        // after content loaded, attach micro clicks inside each dynamic zone
-        attachMicroClicks();
-        // additional manual binding for secret bonus inside final zone dynamic
-        setTimeout(() => {
-            attachMicroClicks();
-            // re-scan dynamic menus
-        }, 50);
-    }
-
-    // extra initial to set up global microclick
-    function globalObserver() {
-        const observer = new MutationObserver(() => attachMicroClicks());
-        observer.observe(document.getElementById('questsContainer'), { childList: true, subtree: true });
-        attachMicroClicks();
-    }
-
-    // Boot to game simulation: we keep the background stars
-    const canvas = document.getElementById('bg');
-    const ctx = canvas.getContext('2d');
-    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    resizeCanvas(); window.addEventListener('resize', resizeCanvas);
-    const stars = Array.from({length: 180}, () => ({x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*1.4+0.3, o: Math.random(), d: Math.random()>0.6?0.004:-0.004}));
-    function drawStars() {
-        if(!ctx) return;
-        ctx.clearRect(0,0,canvas.width,canvas.height);
-        stars.forEach(s => {
-            s.o += s.d; if(s.o>1||s.o<0.1) s.d*=-1;
-            ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-            ctx.fillStyle = `rgba(175,169,236,${s.o*0.6})`;
-            ctx.fill();
-        });
-        requestAnimationFrame(drawStars);
-    }
-    drawStars();
-
-    // start game with initial state
-    renderGame();
-    globalObserver();
-
-    // add floating reputation on load: also attach extra clicks for skill cards, projects inside dynamic
-    // also add hint of scrolling
-    window.addEventListener('load', () => {
-        showToast("⚡ RPG MODE ACTIVE! Click any card / item for bonus REP ⚡", false);
-        // initial boost: free 10xp? just welcome
+function render(){
+  const wrap=document.getElementById('questsWrap');
+  wrap.innerHTML='';
+  quests.forEach(q=>{
+    const z=document.createElement('div');
+    z.className='qzone';z.setAttribute('data-zone',q.id);
+    z.innerHTML=`<div class="qheader" data-hdr="${q.id}">
+      <div class="qtitle"><h3>${q.icon} ${q.title}</h3><p>${q.desc}</p></div>
+      <div class="qright">
+        <span class="qxp">+${q.xp} XP</span>
+        <button class="cbtn${doneQuests.has(q.id)?' done':''}" data-claim="${q.id}">${doneQuests.has(q.id)?'COMPLETED':'CLAIM QUEST'}</button>
+        <span class="toggle-chevron">&#x25BC;</span>
+      </div>
+    </div>
+    <div class="qbody" id="body_${q.id}"><div class="qinner">${contents[q.id]||''}</div></div>`;
+    wrap.appendChild(z);
+    z.querySelector('.qheader').addEventListener('click',e=>{
+      if(e.target.classList.contains('cbtn'))return;
+      const body=document.getElementById('body_'+q.id);
+      const isOpen=body.classList.contains('open');
+      body.classList.toggle('open',!isOpen);
+      z.classList.toggle('open',!isOpen);
+      z.classList.toggle('active',!isOpen);
+      if(!isOpen){
+        setTimeout(()=>{
+          z.querySelectorAll('.skill-fill').forEach(f=>{f.style.width=(f.getAttribute('data-pct')||'0')+'%'});
+        },100);
+      }
     });
+    z.querySelector('[data-claim]').addEventListener('click',e=>{
+      e.stopPropagation();claimQuest(q.id,q.xp);
+    });
+  });
+  attachClicks();
+}
+
+function attachClicks(){
+  document.querySelectorAll('.clickable').forEach(el=>{
+    if(el.dataset.bound)return;
+    el.dataset.bound='1';
+    el.addEventListener('click',e=>{
+      e.stopPropagation();
+      const key=el.getAttribute('data-micro');
+      const xpVal=parseInt(el.getAttribute('data-xp'))||2;
+      microClick(key,xpVal,e,el);
+    });
+  });
+  document.querySelectorAll('.skill-item').forEach(el=>{
+    if(el.dataset.barbound)return;
+    el.dataset.barbound='1';
+    el.style.cursor='pointer';
+    el.addEventListener('click',e=>{
+      e.stopPropagation();
+      const key=el.getAttribute('data-micro');
+      const xpVal=parseInt(el.getAttribute('data-xp'))||3;
+      microClick(key,xpVal,e,el);
+    });
+  });
+}
+
+const bootMsgs=['Initializing NISHANT.EXE...','Loading skill tree...','Mounting quest log...','Syncing 577 commits...','Connecting to Clean-Scripts...','RPG MODE UNLOCKED'];
+let bi=0;
+function bootSeq(){
+  const bar=document.getElementById('bootBar');
+  const msg=document.getElementById('bootMsg');
+  let pct=0;
+  const iv=setInterval(()=>{
+    pct+=2;
+    bar.style.width=pct+'%';
+    if(pct%17===0&&bi<bootMsgs.length)msg.textContent=bootMsgs[bi++];
+    if(pct>=100){
+      clearInterval(iv);
+      setTimeout(()=>{
+        document.getElementById('boot').classList.add('gone');
+        const app=document.getElementById('app');
+        app.classList.add('visible');
+        setTimeout(()=>showToast('RPG MODE ACTIVE! Click cards for bonus XP & COMBO multipliers!'),400);
+      },400);
+    }
+  },25);
+}
+
+render();bootSeq();
 </script>
-</body>
-</html>
